@@ -1,0 +1,328 @@
+.layout {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: #fff0e7;
+  color: #243238;
+}
+
+.main {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 21px 32px 40px 51px;
+}
+
+.title {
+  margin: 0 0 40px;
+  color: #243238;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.timelineSection {
+  width: min(687px, 100%);
+}
+
+.timeline {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 55px;
+  overflow: hidden;
+  border: 1px solid #000;
+  border-radius: 20px;
+  background: #e4e6e5;
+}
+
+.timelineTask {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-width: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgb(211 160 127 / 90%);
+  cursor: pointer;
+}
+
+.timelineTask:focus-visible {
+  z-index: 1;
+  outline: 3px solid #243238;
+  outline-offset: -4px;
+}
+
+.timeMarkers {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: #243238;
+  font-size: clamp(17px, 2.4vw, 31px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.scheduleTable {
+  position: relative;
+  box-sizing: border-box;
+  width: min(600px, 100%);
+  min-height: 485px;
+  margin-top: 46px;
+  overflow: hidden;
+  border: 5px solid #bc825e;
+  color: #243238;
+}
+
+.loadingTable {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tableRows {
+  position: relative;
+  display: flex;
+  min-height: 475px;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.tableRow {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  min-height: 68px;
+  flex: 1 0 68px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: stretch;
+}
+
+.taskName,
+.taskTime {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding: 10px 18px;
+  font-size: clamp(19px, 2.1vw, 27px);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.taskName {
+  grid-column: 1;
+}
+
+.taskTime {
+  grid-column: 2;
+  white-space: nowrap;
+}
+
+.horizontalDivider {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  pointer-events: none;
+}
+
+.verticalDivider {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 48.6%;
+  width: 481px;
+  height: 5px;
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(90deg);
+  pointer-events: none;
+}
+
+.tableMessage {
+  box-sizing: border-box;
+  display: grid;
+  min-height: 475px;
+  margin: 0;
+  padding: 24px;
+  place-items: center;
+  color: #243238;
+  font-size: clamp(18px, 2.2vw, 26px);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.loadingMessage {
+  min-height: 0;
+}
+
+.toast {
+  position: fixed;
+  z-index: 50;
+  top: 20px;
+  left: 50%;
+  box-sizing: border-box;
+  display: flex;
+  width: min(560px, calc(100vw - 32px));
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  transform: translateX(-50%);
+  border: 2px solid #bc825e;
+  border-radius: 8px;
+  background: #243238;
+  box-shadow: 0 8px 24px rgb(36 50 56 / 18%);
+  color: #fff0e7;
+  animation: toast-enter 180ms ease-out;
+}
+
+.toast p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.toastClose {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toastClose:focus-visible {
+  outline: 2px solid #fff0e7;
+  outline-offset: 2px;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  display: flex;
+  width: min(280px, calc(100vw - 24px));
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 2px solid #bc825e;
+  border-radius: 8px;
+  background: #243238;
+  box-shadow: 0 6px 20px rgb(36 50 56 / 20%);
+  color: #fff0e7;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.tooltip strong {
+  font-size: 16px;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 760px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .main {
+    width: 100%;
+    padding: 20px 16px 32px;
+  }
+
+  .title {
+    margin-bottom: 22px;
+    font-size: clamp(31px, 8vw, 48px);
+    text-align: center;
+  }
+
+  .timelineSection {
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .timeline {
+    height: 48px;
+    border-radius: 17px;
+  }
+
+  .timeMarkers {
+    margin-top: 5px;
+    font-size: clamp(14px, 4vw, 20px);
+  }
+
+  .scheduleTable {
+    width: 100%;
+    min-height: 300px;
+    margin-top: 22px;
+    border-width: 4px;
+  }
+
+  .tableRows {
+    min-height: 292px;
+  }
+
+  .tableRow {
+    min-height: 64px;
+    flex-basis: 64px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .taskName,
+  .taskTime {
+    padding: 9px 10px;
+    font-size: clamp(14px, 3.8vw, 19px);
+  }
+
+  .taskTime {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .verticalDivider {
+    display: none;
+  }
+
+  .tableMessage {
+    min-height: 292px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

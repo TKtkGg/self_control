@@ -1,52 +1,27 @@
-"use client";
+import Link from "next/link";
+import { Zen_Kaku_Gothic_New } from "next/font/google";
+import styles from "./page.module.css";
 
-import { useRouter } from "next/navigation";
-import { apiAuthPost, apiGet } from "@/lib/apiClient";
-import { useState, useEffect } from "react";
-import { useAlarmRefresh } from "@/components/AlarmProvider";
+const zenKakuGothicNew = Zen_Kaku_Gothic_New({
+  weight: "700",
+  subsets: ["latin"],
+  display: "swap",
+});
 
-export default function HomePage() {
-  const router = useRouter();
-  const [authenticated, setAuthenticated] = useState(false);
-  const [success, setSuccess] = useState("");
-  const [error, setError] = useState("");
-  const { refreshAlarm } = useAlarmRefresh();
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      const response = await apiGet("/api/auth/status");
-      if (response.authenticated) {
-        setAuthenticated(true);
-      } else {
-        setAuthenticated(false);
-      }
-    }
-    fetchUser();
-  }, [])
-
-  const handleLogout = async () => {
-    try {
-      await apiAuthPost("/api/auth/logout");
-      refreshAlarm();
-      setSuccess("ログアウトに成功しました");
-      setAuthenticated(false);
-    } catch (error: unknown) {
-      if(error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError("通信に失敗しました");
-      }
-    }
-  }
+export default function TitlePage() {
   return (
-    <div>
-      <h1>Home Page</h1>
-      <button onClick={() => router.push("/signup")}>Sign Up</button>
-      <button onClick={() => router.push("/login")}>Login</button>
-      <button onClick={handleLogout}>Logout</button>
-      {authenticated && <p>ログイン中</p>}
-      {success && <p>{success}</p>}
-      {error && <p>{error}</p>}
-    </div>
+    <main className={`${styles.page} ${zenKakuGothicNew.className}`}>
+      <div className={styles.content}>
+        <h1 className={styles.title}>Self Control</h1>
+        <nav className={styles.actions} aria-label="アカウント操作">
+          <Link className={styles.actionLink} href="/signup">
+            新規アカウント登録
+          </Link>
+          <Link className={styles.actionLink} href="/login">
+            ログイン
+          </Link>
+        </nav>
+      </div>
+    </main>
   );
 }

@@ -1,0 +1,96 @@
+.page {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: clip;
+  padding: clamp(48px, 10.45vh, 87px) 24px 48px;
+  background-color: #fff0e7;
+  color: #243238;
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  margin: 0;
+  color: #243238;
+  font-size: clamp(40px, 7.5vw, 96px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  width: min(483px, 100%);
+  flex-direction: column;
+  gap: 41px;
+  margin-top: clamp(120px, 25.7vh, 214px);
+}
+
+.actionLink {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 128px;
+  align-items: center;
+  justify-content: center;
+  border: 5px solid #bc825e;
+  background-color: #D6FFFC;
+  color: #243238;
+  font-size: clamp(20px, 3.75vw, 48px);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease;
+}
+
+.actionLink:hover {
+  background-color: #9bded9;
+}
+
+.actionLink:focus-visible {
+  outline: 4px solid #243238;
+  outline-offset: 5px;
+}
+
+.actionLink:active {
+  background-color: #81e8df;
+}
+
+@media (max-width: 600px) {
+  .page {
+    justify-content: center;
+    padding: 32px 20px;
+  }
+
+  .title {
+    font-size: clamp(40px, 12vw, 72px);
+  }
+
+  .actions {
+    gap: clamp(20px, 6vw, 41px);
+    margin-top: clamp(48px, 8vh, 80px);
+  }
+
+  .actionLink {
+    height: clamp(88px, 20vw, 112px);
+    font-size: clamp(20px, 6vw, 30px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actionLink {
+    transition: none;
+  }
+}

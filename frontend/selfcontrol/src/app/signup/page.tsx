@@ -1,52 +1,24 @@
-"use client";
+import { Zen_Kaku_Gothic_New } from "next/font/google";
+import SignUpForm from "./SignUpForm";
+import styles from "./page.module.css";
 
-import { useState } from "react";
-import { apiAuthPost } from "@/lib/apiClient";
-import { useAlarmRefresh } from "@/components/AlarmProvider";
-import { useRouter } from "next/navigation";
+const zenKakuGothicNew = Zen_Kaku_Gothic_New({
+  weight: "700",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export default function SignUpPage() {
-    const [username, setUsername] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [passwordConfirm, setPasswordConfirm] = useState("");
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
-    const router = useRouter();
-    const { refreshAlarm } = useAlarmRefresh();
+  return (
+    <main className={`${styles.page} ${zenKakuGothicNew.className}`}>
+      <h1 className={styles.appTitle}>Self Control</h1>
 
-    const handleSubmit = async () => {
-        try {
-            await apiAuthPost("/api/auth/signup", {
-                username,
-                email,
-                password,
-                passwordConfirm,
-            });
-            setSuccess("ユーザー登録に成功しました");
-            refreshAlarm();
-            router.push("/home");
-        } catch (error: unknown) {
-            if(error instanceof Error) {
-                setError(error.message);
-            } else {
-                setError("通信に失敗しました");
-            }
-        }
-        
-    }
-    return (
-        <div>
-            <h1>Sign Up</h1>
-            <div>
-                <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
-                <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-                <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-                <input type="password" placeholder="Confirm Password" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} />
-            </div>
-            <button onClick={handleSubmit}>Sign Up</button>
-            {error && <p>{error}</p>}
-            {success && <p>{success}</p>}
-        </div>
-    );
+      <section className={styles.panel} aria-labelledby="signup-title">
+        <h2 className={styles.panelTitle} id="signup-title">
+          新規アカウント登録
+        </h2>
+        <SignUpForm />
+      </section>
+    </main>
+  );
 }

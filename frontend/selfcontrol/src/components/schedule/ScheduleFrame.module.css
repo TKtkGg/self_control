@@ -1,0 +1,76 @@
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 486px;
+  overflow: hidden;
+  border: 5px solid #bc825e;
+  color: #243238;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #243238;
+}
+
+.table tr {
+  height: 68px;
+}
+
+.table td {
+  box-sizing: border-box;
+  width: 50%;
+  height: 68px;
+  padding: 7px 10px;
+  border-bottom: 4px solid #d8b29a;
+  font-size: clamp(19px, 2vw, 27px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td + td {
+  border-left: 4px solid #d8b29a;
+  font-size: clamp(18px, 1.95vw, 26px);
+  white-space: nowrap;
+}
+
+.statusMessage {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 6px 12px;
+  transform: translate(-50%, -50%);
+  background: #fff0e7;
+  color: #243238;
+  font-size: clamp(18px, 2.2vw, 26px);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .table td {
+    padding: 6px 7px;
+    border-bottom-width: 3px;
+    font-size: clamp(15px, 4vw, 20px);
+  }
+
+  .table td + td {
+    border-left-width: 3px;
+    font-size: clamp(14px, 3.7vw, 19px);
+    white-space: normal;
+  }
+}

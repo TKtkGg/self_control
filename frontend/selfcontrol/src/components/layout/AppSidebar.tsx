@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAlarmRefresh } from "@/components/AlarmProvider";
+import { useAlarmRefresh } from "@/components/alarm/AlarmProvider";
 import { apiAuthPost } from "@/lib/apiClient";
 import styles from "./AppSidebar.module.css";
 

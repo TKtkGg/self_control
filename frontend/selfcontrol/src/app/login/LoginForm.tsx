@@ -1,35 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useAlarmRefresh } from "@/components/AlarmProvider";
+import { useAlarmRefresh } from "@/components/alarm/AlarmProvider";
+import FormField from "@/components/forms/FormField";
+import PasswordField from "@/components/forms/PasswordField";
+import Toast from "@/components/feedback/Toast";
+import Button from "@/components/ui/buttons/Button";
+import ButtonLink from "@/components/ui/buttons/ButtonLink";
 import { apiAuthPost } from "@/lib/apiClient";
 import styles from "./page.module.css";
-
-type LoginToast = {
-  message: string;
-};
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [toast, setToast] = useState<LoginToast | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const submittingRef = useRef(false);
   const router = useRouter();
   const { refreshAlarm } = useAlarmRefresh();
-
-  useEffect(() => {
-    if (!toast) return;
-
-    const timerId = window.setTimeout(() => {
-      setToast(null);
-    }, 5000);
-
-    return () => window.clearTimeout(timerId);
-  }, [toast]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -51,7 +40,7 @@ export default function LoginForm() {
           ? error.message
           : "ログインに失敗しました。";
 
-      setToast({ message });
+      setToast(message);
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -60,25 +49,10 @@ export default function LoginForm() {
 
   return (
     <>
-      {toast && (
-        <div className={styles.toast} role="alert" aria-live="assertive">
-          <p>{toast.message}</p>
-          <button
-            className={styles.toastClose}
-            type="button"
-            aria-label="通知を閉じる"
-            onClick={() => setToast(null)}
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <Toast message={toast} onClose={() => setToast(null)} />
 
       <form className={styles.form} onSubmit={handleSubmit} aria-busy={isSubmitting}>
-        <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel} htmlFor="login-email">
-            メールアドレス
-          </label>
+        <FormField className={styles.fieldGroup} id="login-email" label="メールアドレス">
           <div className={styles.inputFrame}>
             <input
               className={styles.input}
@@ -92,48 +66,34 @@ export default function LoginForm() {
               required
             />
           </div>
-        </div>
+        </FormField>
 
         <div className={`${styles.fieldGroup} ${styles.passwordGroup}`}>
-          <label className={styles.fieldLabel} htmlFor="login-password">
-            パスワード
-          </label>
-          <div className={styles.inputFrame}>
-            <input
-              className={`${styles.input} ${styles.passwordInput}`}
-              id="login-password"
-              name="password"
-              type={isPasswordVisible ? "text" : "password"}
-              autoComplete="current-password"
-              placeholder="パスワードを入力"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-            <button
-              className={styles.visibilityToggle}
-              type="button"
-              aria-label={isPasswordVisible ? "パスワードを隠す" : "パスワードを表示"}
-              aria-pressed={isPasswordVisible}
-              onClick={() => setIsPasswordVisible((visible) => !visible)}
-            >
-              <span
-                className={`${styles.eyeIcon} ${
-                  isPasswordVisible ? styles.eyeOpenIcon : styles.eyeClosedIcon
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-          </div>
+          <PasswordField
+            id="login-password"
+            name="password"
+            label="パスワード"
+            autoComplete="current-password"
+            placeholder="パスワードを入力"
+            value={password}
+            onChange={setPassword}
+            required
+            variant="login"
+          />
         </div>
 
         <div className={styles.actions}>
-          <button className={styles.loginButton} type="submit" disabled={isSubmitting}>
+          <Button
+            className={styles.loginButton}
+            type="submit"
+            disabled={isSubmitting}
+            variant="primary"
+          >
             ログイン
-          </button>
-          <Link className={styles.cancelButton} href="/">
+          </Button>
+          <ButtonLink className={styles.cancelButton} href="/" variant="cancel">
             キャンセル
-          </Link>
+          </ButtonLink>
         </div>
       </form>
     </>

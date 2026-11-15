@@ -1,49 +1,3 @@
-.page {
-  box-sizing: border-box;
-  display: flex;
-  min-height: 100vh;
-  min-height: 100svh;
-  flex-direction: column;
-  align-items: center;
-  overflow-x: clip;
-  padding: 0 16px 47px;
-  background-color: #fff0e7;
-  color: #243238;
-}
-
-.appTitle {
-  flex: none;
-  margin: -4px 0 0;
-  color: #243238;
-  font-size: clamp(40px, 7.5vw, 96px);
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.panel {
-  box-sizing: border-box;
-  width: min(564px, 100%);
-  height: 648px;
-  flex: none;
-  margin-top: 24px;
-  padding: 11px 41.5px 0;
-  border: 6px solid #bc825e;
-  border-radius: 34px;
-  background-color: #fff0e7;
-}
-
-.panelTitle {
-  margin: 0;
-  color: #243238;
-  font-size: 48px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
-}
-
 .form {
   width: 100%;
   margin-top: 29px;
@@ -63,15 +17,6 @@
 
 .confirmGroup {
   margin-top: 19px;
-}
-
-.fieldLabel {
-  display: block;
-  margin: 0 0 15px 5px;
-  color: #243238;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
 }
 
 .inputFrame {
@@ -106,50 +51,6 @@
   outline-offset: 2px;
 }
 
-.passwordInput {
-  padding-right: 60px;
-}
-
-.visibilityToggle {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  display: flex;
-  width: 51px;
-  height: 51px;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  transform: translateY(-50%);
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.visibilityToggle:focus-visible {
-  z-index: 1;
-  outline: 2px solid #243238;
-  outline-offset: 1px;
-}
-
-.eyeIcon {
-  display: block;
-  width: 51px;
-  height: 51px;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.eyeClosedIcon {
-  background-image: url("/icons/akar-icons-eye-closed.svg");
-  background-size: 51px 51px;
-}
-
-.eyeOpenIcon {
-  background-image: url("/icons/akar-icons_eye.png");
-  background-size: 49px 49px;
-}
-
 .actions {
   display: flex;
   justify-content: center;
@@ -160,149 +61,22 @@
 
 .signupButton,
 .cancelButton {
-  box-sizing: border-box;
-  display: flex;
   width: 191px;
   height: 50px;
   flex: none;
-  align-items: center;
-  justify-content: center;
   padding: 0 6px;
-  border: 5px solid #bc825e;
-  border-radius: 30px;
-  color: #243238;
-  font-family: inherit;
   font-size: 32px;
-  font-weight: 700;
   line-height: 1;
-  text-align: center;
-  text-decoration: none;
   white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 150ms ease;
 }
 
 .signupButton {
-  background-color: #d6fffc;
-}
-
-.cancelButton {
-  background-color: #fff;
-}
-
-.signupButton:hover:not(:disabled) {
-  background-color: #c5f7f3;
-}
-
-.cancelButton:hover {
-  background-color: #f7e3d8;
-}
-
-.signupButton:focus-visible,
-.cancelButton:focus-visible {
-  outline: 4px solid #243238;
-  outline-offset: 4px;
-}
-
-.signupButton:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-
-.toast {
-  position: fixed;
-  z-index: 50;
-  top: 20px;
-  left: 50%;
-  box-sizing: border-box;
-  display: flex;
-  width: min(560px, calc(100vw - 32px));
-  min-height: 56px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 16px;
-  transform: translateX(-50%);
-  border: 2px solid #bc825e;
-  border-radius: 8px;
-  background-color: #243238;
-  box-shadow: 0 8px 24px rgb(36 50 56 / 18%);
-  color: #fff0e7;
-  animation: toast-enter 180ms ease-out;
-}
-
-.toast p {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.toastClose {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 25px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.toastClose:focus-visible {
-  outline: 2px solid #fff0e7;
-  outline-offset: 2px;
-}
-
-@keyframes toast-enter {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+  --button-hover-background: #c5f7f3;
 }
 
 @media (max-width: 640px) {
-  .page {
-    justify-content: center;
-    padding: 24px 16px;
-  }
-
-  .appTitle {
-    margin-top: 0;
-    font-size: clamp(40px, 10vw, 64px);
-    line-height: 1.1;
-  }
-
-  .panel {
-    width: min(564px, 100%);
-    height: auto;
-    min-height: clamp(540px, calc(100svh - 130px), 648px);
-    margin-top: 16px;
-    padding: 20px clamp(16px, 5vw, 32px) 30px;
-    border-radius: clamp(24px, 6vw, 34px);
-  }
-
-  .panelTitle {
-    font-size: clamp(28px, 7.2vw, 42px);
-  }
-
   .form {
     margin-top: clamp(24px, 5vh, 29px);
-  }
-
-  .fieldLabel {
-    margin-bottom: 9px;
-    font-size: clamp(20px, 5vw, 28px);
   }
 
   .emailGroup,
@@ -314,10 +88,6 @@
   .input {
     padding-inline: 12px;
     font-size: clamp(16px, 4.8vw, 22px);
-  }
-
-  .passwordInput {
-    padding-right: 58px;
   }
 
   .actions {
@@ -337,13 +107,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .signupButton,
-  .cancelButton {
-    transition: none;
-  }
-
-  .toast {
-    animation: none;
-  }
-}

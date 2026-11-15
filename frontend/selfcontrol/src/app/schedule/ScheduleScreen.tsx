@@ -6,13 +6,15 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type KeyboardEvent,
-  type MouseEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import AppSidebar from "@/components/AppSidebar";
-import { useAlarmRefresh } from "@/components/AlarmProvider";
-import TaskTimeline from "@/components/TaskTimeline";
+import AuthenticatedPageLayout from "@/components/layout/AuthenticatedPageLayout";
+import { useAlarmRefresh } from "@/components/alarm/AlarmProvider";
+import ScheduleDayRow from "@/components/schedule/ScheduleDayRow";
+import ScheduleFrame from "@/components/schedule/ScheduleFrame";
+import TaskEditorDialog, { type TaskDraft } from "@/components/schedule/TaskEditorDialog";
+import TaskTimeline from "@/components/schedule/TaskTimeline";
+import Toast from "@/components/feedback/Toast";
 import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/apiClient";
 import { toDayLabel } from "@/lib/dayOfWeek";
 import type { DaySchedule, Task } from "@/types/schedule";
@@ -24,12 +26,6 @@ type AuthStatusResponse = {
 
 type UserScheduleResponse = {
   daySchedules?: DaySchedule[];
-};
-
-type TaskDraft = {
-  name: string;
-  startTime: string;
-  endTime: string;
 };
 
 type ScheduleModal =
@@ -120,11 +116,7 @@ export default function ScheduleScreen() {
 
   const router = useRouter();
   const { refreshAlarm } = useAlarmRefresh();
-  const titleInputRef = useRef<HTMLInputElement>(null);
-  const modalRef = useRef<HTMLElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
   const originalTitleRef = useRef("");
-  const ignoreTitleBlurRef = useRef(new Set<number>());
   const titleRequestsRef = useRef(new Set<number>());
   const taskRequestRef = useRef(false);
 
@@ -166,44 +158,10 @@ export default function ScheduleScreen() {
     };
   }, [router]);
 
-  useEffect(() => {
-    if (!toast) return;
-
-    const timeoutId = window.setTimeout(() => setToast(null), 5000);
-    return () => window.clearTimeout(timeoutId);
-  }, [toast]);
-
-  useEffect(() => {
-    if (editingTitleDay === null) return;
-    titleInputRef.current?.focus();
-    titleInputRef.current?.select();
-  }, [editingTitleDay]);
-
-  useEffect(() => {
-    if (!modal) return;
-
-    previousFocusRef.current = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const focusTimeoutId = window.setTimeout(() => {
-      modalRef.current?.querySelector<HTMLElement>("input:not(:disabled), button:not(:disabled)")?.focus();
-    }, 0);
-
-    return () => {
-      window.clearTimeout(focusTimeoutId);
-      document.body.style.overflow = previousOverflow;
-      previousFocusRef.current?.focus();
-    };
-  }, [modal]);
-
   const selectedSchedule = selectedDay === null
     ? undefined
     : days.find((schedule) => schedule.dayOfWeek === selectedDay);
   const selectedTasks = selectedSchedule?.tasks ?? [];
-  const displayRowCount = Math.max(7, selectedTasks.length);
 
   const showToast = (message: string) => setToast(message);
 
@@ -225,18 +183,15 @@ export default function ScheduleScreen() {
       return;
     }
 
-    ignoreTitleBlurRef.current.delete(dayOfWeek);
     originalTitleRef.current = schedule.title ?? "";
     setTitleDraft(schedule.title ?? "");
     setSelectedDay(dayOfWeek);
     setEditingTitleDay(dayOfWeek);
   };
 
-  const cancelTitleEditing = (dayOfWeek: number) => {
-    ignoreTitleBlurRef.current.add(dayOfWeek);
+  const cancelTitleEditing = () => {
     setTitleDraft(originalTitleRef.current);
     setEditingTitleDay(null);
-    window.setTimeout(() => ignoreTitleBlurRef.current.delete(dayOfWeek), 0);
   };
 
   const saveTitle = async (dayOfWeek: number) => {
@@ -388,33 +343,6 @@ export default function ScheduleScreen() {
     }
   };
 
-  const handleDialogKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      if (!isTaskSubmitting) closeModal();
-      return;
-    }
-
-    if (event.key !== "Tab" || !modalRef.current) return;
-    const focusable = Array.from(modalRef.current.querySelectorAll<HTMLElement>(
-      "input:not(:disabled), button:not(:disabled), [tabindex]:not([tabindex='-1'])",
-    ));
-    if (focusable.length === 0) {
-      event.preventDefault();
-      return;
-    }
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
   const renderWeekday = (dayOfWeek: number) => {
     const schedule = days.find((item) => item.dayOfWeek === dayOfWeek);
     const shortLabel = toDayLabel(dayOfWeek);
@@ -423,249 +351,91 @@ export default function ScheduleScreen() {
     const isEditing = editingTitleDay === dayOfWeek;
 
     return (
-      <div
-        className={`${styles.dayRow} ${isSelected ? styles.dayRowSelected : ""}`}
-        role="listitem"
+      <ScheduleDayRow
         key={dayOfWeek}
-      >
-        {isEditing ? (
-          <div className={styles.dayTitleEditor}>
-            <input
-              ref={titleInputRef}
-              className={styles.dayTitleInput}
-              type="text"
-              maxLength={30}
-              aria-label={`${WEEKDAYS[dayOfWeek]}のタイトル`}
-              value={titleDraft}
-              disabled={isTitleSaving === dayOfWeek}
-              onChange={(event) => setTitleDraft(event.target.value)}
-              onBlur={() => {
-                if (ignoreTitleBlurRef.current.delete(dayOfWeek)) return;
-                void saveTitle(dayOfWeek);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  event.currentTarget.blur();
-                }
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  cancelTitleEditing(dayOfWeek);
-                }
-              }}
-            />
-            <span className={styles.daySuffix}>（{shortLabel}）</span>
-          </div>
-        ) : (
-          <button
-            className={styles.daySelector}
-            type="button"
-            aria-pressed={isSelected}
-            aria-label={`${displayTitle}（${shortLabel}）を選択`}
-            onClick={() => setSelectedDay(dayOfWeek)}
-            onDoubleClick={() => {
-              if (window.matchMedia("(max-width: 760px)").matches) return;
-              startTitleEditing(dayOfWeek);
-            }}
-          >
-            <span className={styles.dayTitleText}>{displayTitle}</span>
-            <span className={styles.daySuffix}>（{shortLabel}）</span>
-          </button>
-        )}
-
-        <button
-          className={styles.mobileTitleEdit}
-          type="button"
-          aria-label={`${WEEKDAYS[dayOfWeek]}のタイトルを編集`}
-          title="タイトルを編集"
-          disabled={!schedule || isTitleSaving !== null || isEditing}
-          onClick={() => startTitleEditing(dayOfWeek)}
-        >
-          <span aria-hidden="true">✎</span>
-        </button>
-      </div>
+        dayName={WEEKDAYS[dayOfWeek]}
+        shortLabel={shortLabel}
+        title={displayTitle}
+        titleDraft={titleDraft}
+        isSelected={isSelected}
+        isEditing={isEditing}
+        isSaving={isTitleSaving === dayOfWeek}
+        isEditButtonDisabled={!schedule || isTitleSaving !== null}
+        onSelect={() => setSelectedDay(dayOfWeek)}
+        onStartEditing={() => startTitleEditing(dayOfWeek)}
+        onTitleDraftChange={setTitleDraft}
+        onSave={() => void saveTitle(dayOfWeek)}
+        onCancelEditing={cancelTitleEditing}
+      />
     );
   };
 
-  const handleOverlayClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) closeModal();
-  };
-
   return (
-    <div className={styles.layout}>
-      <div className={styles.appContent} inert={modal !== null}>
-        <AppSidebar activeItem="schedule" onLogoutError={handleLogoutError} />
+    <AuthenticatedPageLayout
+      activeItem="schedule"
+      mainVariant="schedule"
+      onLogoutError={handleLogoutError}
+      isBusy={isLoading}
+      isContentInert={modal !== null}
+      overlays={
+        <>
+          {modal && (
+            <TaskEditorDialog
+              mode={modal.mode}
+              dayLabel={toDayLabel(modal.dayOfWeek)}
+              draft={taskDraft}
+              isSubmitting={isTaskSubmitting}
+              onDraftChange={setTaskDraft}
+              onSubmit={handleTaskSubmit}
+              onDelete={() => void handleTaskDelete()}
+              onClose={closeModal}
+            />
+          )}
+          <Toast message={toast} onClose={() => setToast(null)} />
+        </>
+      }
+    >
+      <h1 className={styles.title}>
+        {selectedDay === null ? "曜日を選択してください" : `${WEEKDAYS[selectedDay]}の予定`}
+      </h1>
 
-        <main className={styles.main} aria-busy={isLoading}>
-          <h1 className={styles.title}>
-            {selectedDay === null ? "曜日を選択してください" : `${WEEKDAYS[selectedDay]}の予定`}
-          </h1>
+      <TaskTimeline tasks={selectedTasks} />
 
-          <TaskTimeline tasks={selectedTasks} />
+      <div className={styles.scheduleArea}>
+        <div className={styles.weekdayList} role="list" aria-label="曜日を選択">
+          {WEEKDAYS.map((_, dayOfWeek) => renderWeekday(dayOfWeek))}
+        </div>
 
-          <div className={styles.scheduleArea}>
-            <div className={styles.weekdayList} role="list" aria-label="曜日を選択">
-              {WEEKDAYS.map((_, dayOfWeek) => renderWeekday(dayOfWeek))}
-            </div>
+        <div className={styles.tableColumn}>
+          <ScheduleFrame
+            tasks={selectedTasks}
+            isLoading={isLoading}
+            ariaLabel="選択した曜日の予定"
+            renderTaskName={(task) => (
+              <button
+                className={styles.taskNameButton}
+                type="button"
+                onClick={() => selectedDay !== null && openEditModal(selectedDay, task)}
+                aria-label={`${task.name}、${formatTime(task.startTime)}から${formatTime(task.endTime)}を編集`}
+              >
+                {task.name}
+              </button>
+            )}
+          />
 
-            <section className={styles.tableColumn} aria-label="選択した曜日の予定">
-              <div className={styles.tableFrame} aria-busy={isLoading}>
-                <table className={styles.taskTable}>
-                  <tbody>
-                    {Array.from({ length: displayRowCount }, (_, index) => {
-                      const task = selectedTasks[index];
-                      return (
-                        <tr key={task?.id ?? `empty-row-${index}`}>
-                          <td>
-                            {task && (
-                              <button
-                                className={styles.taskNameButton}
-                                type="button"
-                                onClick={() => selectedDay !== null && openEditModal(selectedDay, task)}
-                                aria-label={`${task.name}、${formatTime(task.startTime)}から${formatTime(task.endTime)}を編集`}
-                              >
-                                {task.name}
-                              </button>
-                            )}
-                          </td>
-                          <td>
-                            {task && (
-                              <span className={styles.taskTime}>
-                                {formatTime(task.startTime)} ~ {formatTime(task.endTime)}
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {selectedDay !== null && (
-                <button
-                  className={styles.addButton}
-                  type="button"
-                  aria-label={`${toDayLabel(selectedDay)}曜日に予定を追加`}
-                  disabled={!selectedSchedule || isLoading}
-                  onClick={() => openCreateModal(selectedDay)}
-                >
-                  <span aria-hidden="true">+</span>
-                </button>
-              )}
-            </section>
-          </div>
-        </main>
+          {selectedDay !== null && (
+            <button
+              className={styles.addButton}
+              type="button"
+              aria-label={`${toDayLabel(selectedDay)}曜日に予定を追加`}
+              disabled={!selectedSchedule || isLoading}
+              onClick={() => openCreateModal(selectedDay)}
+            >
+              <span aria-hidden="true">+</span>
+            </button>
+          )}
+        </div>
       </div>
-
-      {modal && (
-        <div className={styles.modalOverlay} onClick={handleOverlayClick}>
-          <section
-            className={styles.taskDialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="task-dialog-title"
-            ref={modalRef}
-            tabIndex={-1}
-            onKeyDown={handleDialogKeyDown}
-          >
-            <form className={styles.taskForm} noValidate onSubmit={handleTaskSubmit}>
-              <h2 className={styles.dialogTitle} id="task-dialog-title">
-                {modal.mode === "create" ? "予定追加" : "予定編集"}（{toDayLabel(modal.dayOfWeek)}）
-              </h2>
-
-              <div className={styles.formField}>
-                <label className={styles.fieldLabel} htmlFor="schedule-task-name">タイトル</label>
-                <input
-                  className={styles.textInput}
-                  id="schedule-task-name"
-                  name="name"
-                  type="text"
-                  maxLength={30}
-                  placeholder="タイトルを入力"
-                  autoComplete="off"
-                  value={taskDraft.name}
-                  disabled={isTaskSubmitting}
-                  onChange={(event) => setTaskDraft((draft) => ({ ...draft, name: event.target.value }))}
-                />
-              </div>
-
-              <div className={styles.timeFields}>
-                <div className={styles.formField}>
-                  <label className={styles.fieldLabel} htmlFor="schedule-task-start">開始時間</label>
-                  <input
-                    className={`${styles.textInput} ${styles.timeInput}`}
-                    id="schedule-task-start"
-                    name="startTime"
-                    type="time"
-                    step={60}
-                    value={taskDraft.startTime}
-                    disabled={isTaskSubmitting}
-                    onChange={(event) => setTaskDraft((draft) => ({ ...draft, startTime: event.target.value }))}
-                  />
-                </div>
-                <div className={styles.formField}>
-                  <label className={styles.fieldLabel} htmlFor="schedule-task-end">終了時間</label>
-                  <input
-                    className={`${styles.textInput} ${styles.timeInput}`}
-                    id="schedule-task-end"
-                    name="endTime"
-                    type="time"
-                    step={60}
-                    value={taskDraft.endTime}
-                    disabled={isTaskSubmitting}
-                    onChange={(event) => setTaskDraft((draft) => ({ ...draft, endTime: event.target.value }))}
-                  />
-                </div>
-              </div>
-
-              <div className={styles.dialogActions}>
-                <button
-                  className={`${styles.dialogButton} ${styles.primaryButton}`}
-                  type="submit"
-                  disabled={isTaskSubmitting}
-                  aria-busy={isTaskSubmitting}
-                >
-                  {isTaskSubmitting ? "保存中..." : modal.mode === "create" ? "追加" : "編集"}
-                </button>
-                {modal.mode === "edit" && (
-                  <button
-                    className={`${styles.dialogButton} ${styles.deleteButton}`}
-                    type="button"
-                    disabled={isTaskSubmitting}
-                    onClick={() => void handleTaskDelete()}
-                  >
-                    {isTaskSubmitting ? "処理中..." : "削除"}
-                  </button>
-                )}
-                <button
-                  className={`${styles.dialogButton} ${styles.cancelButton}`}
-                  type="button"
-                  disabled={isTaskSubmitting}
-                  onClick={closeModal}
-                >
-                  キャンセル
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-
-      {toast && (
-        <div className={styles.toast} role="alert" aria-live="assertive">
-          <p>{toast}</p>
-          <button
-            className={styles.toastClose}
-            type="button"
-            aria-label="通知を閉じる"
-            onClick={() => setToast(null)}
-          >
-            ×
-          </button>
-        </div>
-      )}
-    </div>
+    </AuthenticatedPageLayout>
   );
 }

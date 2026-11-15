@@ -1,0 +1,163 @@
+.dayRow {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  min-height: 68px;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.dayRowSelected {
+  background: #bdfffb;
+}
+
+.daySelector {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #243238;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.daySelector:hover {
+  background: rgb(189 255 251 / 55%);
+}
+
+.dayRowSelected .daySelector,
+.dayRowSelected .daySelector:hover {
+  background: transparent;
+}
+
+.daySelector:focus-visible,
+.mobileTitleEdit:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid #243238;
+  outline-offset: -4px;
+}
+
+.dayTitleText {
+  display: -webkit-box;
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: calc(100% - 56px);
+  overflow: hidden;
+  font-size: clamp(18px, 1.75vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.daySuffix {
+  flex: none;
+  color: #243238;
+  font-size: clamp(17px, 1.7vw, 23px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dayTitleEditor {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.dayTitleInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  flex: 1 1 auto;
+  padding: 5px 9px;
+  border: 3px solid #d6a181;
+  border-radius: 20px;
+  background: #fff;
+  color: #243238;
+  font: inherit;
+  font-size: clamp(16px, 1.65vw, 22px);
+  font-weight: 700;
+}
+
+.dayTitleInput:focus-visible {
+  outline: 2px solid #243238;
+  outline-offset: 2px;
+}
+
+.mobileTitleEdit {
+  display: none;
+  width: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #243238;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mobileTitleEdit span {
+  font-size: 27px;
+  line-height: 1;
+}
+
+.mobileTitleEdit:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (max-width: 760px) {
+  .dayRow {
+    min-height: 62px;
+  }
+
+  .daySelector {
+    gap: 4px;
+    padding: 7px 8px;
+  }
+
+  .dayTitleText {
+    font-size: clamp(16px, 4.4vw, 21px);
+    line-height: 1.18;
+  }
+
+  .daySuffix {
+    font-size: clamp(15px, 4vw, 20px);
+  }
+
+  .dayTitleEditor {
+    gap: 4px;
+    padding: 7px 8px;
+  }
+
+  .dayTitleInput {
+    height: 42px;
+    padding-inline: 7px;
+    border-width: 3px;
+    font-size: clamp(15px, 4vw, 19px);
+  }
+
+  .mobileTitleEdit {
+    display: inline-flex;
+  }
+
+  .mobileTitleEdit span {
+    font-size: 25px;
+  }
+}

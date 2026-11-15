@@ -1,0 +1,47 @@
+.layout {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: #fff0e7;
+  color: #243238;
+}
+
+.appContent {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex: 1 1 auto;
+}
+
+.main {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 21px 32px 40px 51px;
+}
+
+.scheduleMain {
+  padding-right: 16px;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .appContent {
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .main {
+    width: 100%;
+    padding: 20px 16px 32px;
+  }
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiGet, apiPatch } from "@/lib/apiClient";
-import { useAlarmRefresh } from "@/components/AlarmProvider";
+import { useAlarmRefresh } from "@/components/alarm/AlarmProvider";
 
 export default function SettingPage() {
     const [isPublic, setIsPublic] = useState(false);

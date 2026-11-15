@@ -2,7 +2,7 @@
 
 import { apiGet } from "@/lib/apiClient"
 import { Task } from "@/types/schedule"
-import { useAlarmRefresh } from "@/components/AlarmProvider"
+import { useAlarmRefresh } from "./AlarmProvider";
 import { useCallback, useEffect, useState } from "react"
 
 export default function GlobalAlarm() {

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import AppSidebar from "@/components/AppSidebar";
-import TaskTimeline from "@/components/TaskTimeline";
+import AuthenticatedPageLayout from "@/components/layout/AuthenticatedPageLayout";
+import ScheduleFrame from "@/components/schedule/ScheduleFrame";
+import TaskTimeline from "@/components/schedule/TaskTimeline";
+import Toast from "@/components/feedback/Toast";
 import { apiGet } from "@/lib/apiClient";
 import { toDayLabel } from "@/lib/dayOfWeek";
 import type { DaySchedule } from "@/types/schedule";
@@ -21,15 +22,6 @@ function timeToMinutes(time: string): number {
 
   if (!Number.isFinite(hour) || !Number.isFinite(minute)) return 0;
   return Math.max(0, Math.min(24 * 60, hour * 60 + minute));
-}
-
-function formatTime(time: string): string {
-  const [hourValue, minuteValue] = time.split(":");
-  const hour = Number(hourValue);
-  const minute = Number(minuteValue);
-
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return time;
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
 function friendlyErrorMessage(error: unknown): string {
@@ -93,88 +85,38 @@ export default function HomeScreen() {
     };
   }, [router]);
 
-  useEffect(() => {
-    if (!toast) return;
-
-    const timerId = window.setTimeout(() => setToast(null), 5000);
-    return () => window.clearTimeout(timerId);
-  }, [toast]);
-
   const handleLogoutError = (message: string) => setToast(message);
 
   return (
-    <div className={styles.layout}>
-      <AppSidebar activeItem="home" onLogoutError={handleLogoutError} />
+    <AuthenticatedPageLayout
+      activeItem="home"
+      mainVariant="home"
+      onLogoutError={handleLogoutError}
+      isBusy={isLoading}
+    >
+      <Toast message={toast} onClose={() => setToast(null)} />
 
-      <main className={styles.main} aria-busy={isLoading}>
-        {toast && (
-          <div className={styles.toast} role="alert" aria-live="assertive">
-            <p>{toast}</p>
-            <button
-              className={styles.toastClose}
-              type="button"
-              aria-label="通知を閉じる"
-              onClick={() => setToast(null)}
-            >
-              ×
-            </button>
-          </div>
-        )}
+      <h1 className={styles.title}>
+        今日の予定（{dayOfWeek === null ? "　" : toDayLabel(dayOfWeek)}）
+      </h1>
 
-        <h1 className={styles.title}>
-          今日の予定（{dayOfWeek === null ? "　" : toDayLabel(dayOfWeek)}）
-        </h1>
+      <TaskTimeline tasks={schedule?.tasks ?? []} />
 
-        <TaskTimeline tasks={schedule?.tasks ?? []} />
-
-        <section
-          className={`${styles.scheduleTable} ${isLoading ? styles.loadingTable : ""}`}
-          aria-label="今日の予定一覧"
-          aria-busy={isLoading}
-        >
-          {isLoading ? (
-            <p className={`${styles.tableMessage} ${styles.loadingMessage}`} role="status">
-              予定を読み込み中...
-            </p>
-          ) : schedule?.tasks.length ? (
-            <div className={styles.tableRows} role="table" aria-label="今日の予定">
-              {schedule.tasks.map((task, index) => (
-                <div className={styles.tableRow} role="row" key={task.id}>
-                  <div className={styles.taskName} role="cell">{task.name}</div>
-                  <div className={styles.taskTime} role="cell">
-                    {formatTime(task.startTime)} ~ {formatTime(task.endTime)}
-                  </div>
-                  {index < schedule.tasks.length - 1 && (
-                    <Image
-                      className={styles.horizontalDivider}
-                      src="/icons/home/table-divider-horizontal.svg"
-                      alt=""
-                      aria-hidden="true"
-                      width={596}
-                      height={5}
-                      unoptimized
-                    />
-                  )}
-                </div>
-              ))}
-              <Image
-                className={styles.verticalDivider}
-                src="/icons/home/table-divider-vertical.svg"
-                alt=""
-                aria-hidden="true"
-                width={481}
-                height={5}
-                unoptimized
-              />
-            </div>
-          ) : (
-            <p className={styles.tableMessage} role={hasLoadError ? "status" : undefined}>
-              {hasLoadError ? "予定を表示できません。" : "今日の予定はありません"}
-            </p>
-          )}
-        </section>
-
-      </main>
-    </div>
+      <div className={styles.frameContainer}>
+        <ScheduleFrame
+          tasks={schedule?.tasks ?? []}
+          isLoading={isLoading}
+          ariaLabel="今日の予定一覧"
+          statusMessage={isLoading
+            ? "予定を読み込み中..."
+            : schedule?.tasks.length
+              ? undefined
+              : hasLoadError
+                ? "予定を表示できません。"
+                : "今日の予定はありません"}
+          statusMessageRole={isLoading || hasLoadError ? "status" : undefined}
+        />
+      </div>
+    </AuthenticatedPageLayout>
   );
 }

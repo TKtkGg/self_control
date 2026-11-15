@@ -1,0 +1,19 @@
+.field {
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  margin: 0 0 15px 5px;
+  color: #243238;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+  .label {
+    margin-bottom: 9px;
+    font-size: clamp(20px, 5vw, 28px);
+  }
+}

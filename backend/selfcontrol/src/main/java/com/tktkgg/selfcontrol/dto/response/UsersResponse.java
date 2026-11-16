@@ -6,5 +6,6 @@ public record UsersResponse(
     List<UserResponse> users,
     int page,
     int size,
-    boolean hasNext
+    boolean hasNext,
+    int totalPages
 ) {}

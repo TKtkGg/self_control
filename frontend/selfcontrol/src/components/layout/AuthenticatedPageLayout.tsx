@@ -6,7 +6,7 @@ import styles from "./AuthenticatedPageLayout.module.css";
 
 type AuthenticatedPageLayoutProps = {
   activeItem: SidebarItem;
-  mainVariant: "home" | "schedule";
+  mainVariant: "home" | "schedule" | "users";
   onLogoutError: (message: string) => void;
   isBusy?: boolean;
   isContentInert?: boolean;
@@ -23,7 +23,11 @@ export default function AuthenticatedPageLayout({
   children,
   overlays,
 }: AuthenticatedPageLayoutProps) {
-  const mainVariantClass = mainVariant === "home" ? styles.homeMain : styles.scheduleMain;
+  const mainVariantClass = mainVariant === "home"
+    ? styles.homeMain
+    : mainVariant === "schedule"
+      ? styles.scheduleMain
+      : "";
 
   return (
     <div className={styles.layout}>

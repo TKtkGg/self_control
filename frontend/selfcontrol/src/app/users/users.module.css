@@ -1,0 +1,77 @@
+.usersPage {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: calc(100svh - 61px);
+  min-height: 420px;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.title {
+  flex: none;
+  margin: 0 0 18px;
+  color: #243238;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.stickyControls {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: clamp(10px, 2vw, 22px);
+  padding: 8px 0 16px;
+  background: #fff0e7;
+  box-shadow: 0 8px 10px -10px rgb(36 50 56 / 45%);
+}
+
+.pagination {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding-bottom: 4px;
+}
+
+@media (max-width: 760px) {
+  .usersPage {
+    height: max(280px, calc(100svh - 286px));
+    min-height: 0;
+  }
+
+  .title {
+    margin-bottom: 14px;
+    font-size: clamp(34px, 8vw, 48px);
+  }
+
+  .stickyControls {
+    align-items: flex-end;
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+
+  .pagination {
+    gap: 4px;
+    padding-bottom: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stickyControls {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pagination {
+    margin-left: auto;
+    gap: 3px;
+  }
+}

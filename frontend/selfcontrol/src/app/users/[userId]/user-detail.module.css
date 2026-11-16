@@ -1,0 +1,158 @@
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1150px;
+  min-width: 0;
+  margin: 0 auto;
+  color: #243238;
+}
+
+.title {
+  max-width: 100%;
+  margin: 0 0 clamp(25px, 4vh, 42px);
+  color: #243238;
+  font-size: clamp(36px, 4.6vw, 58px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.username {
+  overflow-wrap: anywhere;
+}
+
+.loading {
+  box-sizing: border-box;
+  min-height: 540px;
+  padding: 5px 0 25px;
+}
+
+.loadingTitle {
+  width: min(70%, 570px);
+  height: 62px;
+  margin-bottom: 43px;
+  border-radius: 14px;
+  background: #ead9ce;
+  animation: shimmer 1.2s ease-in-out infinite alternate;
+}
+
+.loadingContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.72fr);
+  gap: clamp(28px, 4vw, 58px);
+}
+
+.loadingFields {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.loadingField,
+.loadingFieldLarge {
+  border: 5px solid #d6a181;
+  border-radius: 30px;
+  background: #fff;
+}
+
+.loadingField {
+  height: 62px;
+}
+
+.loadingFieldLarge {
+  height: 205px;
+}
+
+.loadingAvatar {
+  width: min(100%, 330px);
+  aspect-ratio: 1;
+  justify-self: center;
+  border-radius: 50%;
+  background: #d9d9d9;
+}
+
+.loadingText {
+  display: block;
+  margin-top: 20px;
+  font-size: 17px;
+}
+
+.errorPanel {
+  box-sizing: border-box;
+  width: min(100%, 650px);
+  margin: 45px auto 0;
+  padding: clamp(22px, 4vw, 38px);
+  border: 5px solid #bc825e;
+  border-radius: 24px;
+  background: #fff0e7;
+  text-align: center;
+}
+
+.errorPanel h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.errorPanel p {
+  margin: 16px 0 24px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.returnButton {
+  min-height: 50px;
+  padding: 8px 18px;
+  font-size: 18px;
+}
+
+@keyframes shimmer {
+  from {
+    opacity: 0.6;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .title {
+    margin-bottom: 24px;
+    font-size: clamp(31px, 8vw, 43px);
+  }
+
+  .loading {
+    min-height: 480px;
+  }
+
+  .loadingContent {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "avatar"
+      "fields";
+    gap: 24px;
+  }
+
+  .loadingFields {
+    grid-area: fields;
+  }
+
+  .loadingAvatar {
+    width: min(58vw, 230px);
+    grid-area: avatar;
+  }
+
+  .loadingFieldLarge {
+    height: 150px;
+  }
+
+  .errorPanel {
+    margin-top: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingTitle {
+    animation: none;
+  }
+}

@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useId, useState, type CSSProperties, type FocusEvent, type MouseEvent } from "react";
+import { useEffect, useId, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import type { Task } from "@/types/schedule";
+import { formatTime, timeToMinutes } from "@/lib/scheduleTime";
 import styles from "./TaskTimeline.module.css";
 
 type TaskTimelineProps = {
   tasks: Task[];
   ariaLabel?: string;
+  readOnly?: boolean;
 };
 
 type TooltipState = {
@@ -16,24 +18,6 @@ type TooltipState = {
 } | null;
 
 const TIME_MARKERS = ["0:00", "6:00", "12:00", "18:00", "24:00"];
-
-function timeToMinutes(time: string): number {
-  const [hourValue, minuteValue] = time.split(":");
-  const hour = Number(hourValue);
-  const minute = Number(minuteValue);
-
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return 0;
-  return Math.max(0, Math.min(24 * 60, hour * 60 + minute));
-}
-
-function formatTime(time: string): string {
-  const [hourValue, minuteValue] = time.split(":");
-  const hour = Number(hourValue);
-  const minute = Number(minuteValue);
-
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return time;
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
 
 function getTooltipPosition(clientX: number, clientY: number) {
   const tooltipWidth = Math.min(280, window.innerWidth - 24);
@@ -53,6 +37,7 @@ function getTooltipPosition(clientX: number, clientY: number) {
 export default function TaskTimeline({
   tasks,
   ariaLabel = "24時間の予定タイムライン",
+  readOnly = false,
 }: TaskTimelineProps) {
   const [tooltip, setTooltip] = useState<TooltipState>(null);
   const tooltipId = `${useId()}-task-tooltip`;
@@ -81,11 +66,11 @@ export default function TaskTimeline({
     setTooltip({ task, ...getTooltipPosition(clientX, clientY) });
   };
 
-  const showTooltipFromMouse = (task: Task, event: MouseEvent<HTMLButtonElement>) => {
+  const showTooltipFromMouse = (task: Task, event: MouseEvent<HTMLElement>) => {
     showTooltipAt(task, event.clientX, event.clientY);
   };
 
-  const showTooltipFromFocus = (task: Task, event: FocusEvent<HTMLButtonElement>) => {
+  const showTooltipFromFocus = (task: Task, event: FocusEvent<HTMLElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     showTooltipAt(task, bounds.right, bounds.top);
   };
@@ -108,23 +93,34 @@ export default function TaskTimeline({
             width: `${(duration / (24 * 60)) * 100}%`,
           };
 
-          return (
+          const sharedProps = {
+            className: `${styles.timelineTask} ${readOnly ? styles.timelineTaskReadOnly : ""}`,
+            style,
+            "data-timeline-task": task.id,
+            "aria-label": `${task.name}、${formatTime(task.startTime)}から${formatTime(task.endTime)}`,
+            "aria-describedby": tooltip?.task.id === task.id ? tooltipId : undefined,
+            onMouseEnter: (event: MouseEvent<HTMLElement>) => showTooltipFromMouse(task, event),
+            onMouseMove: (event: MouseEvent<HTMLElement>) => showTooltipFromMouse(task, event),
+            onMouseLeave: () => clearTooltipForTask(task),
+            onFocus: (event: FocusEvent<HTMLElement>) => showTooltipFromFocus(task, event),
+            onBlur: () => clearTooltipForTask(task),
+            onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+              if (event.key === "Escape") clearTooltipForTask(task);
+            },
+          };
+
+          return readOnly ? (
+            <div
+              key={task.id}
+              {...sharedProps}
+              role="img"
+              tabIndex={0}
+            />
+          ) : (
             <button
               key={task.id}
-              className={styles.timelineTask}
+              {...sharedProps}
               type="button"
-              style={style}
-              data-timeline-task={task.id}
-              aria-label={`${task.name}、${formatTime(task.startTime)}から${formatTime(task.endTime)}`}
-              aria-describedby={tooltip?.task.id === task.id ? tooltipId : undefined}
-              onMouseEnter={(event) => showTooltipFromMouse(task, event)}
-              onMouseMove={(event) => showTooltipFromMouse(task, event)}
-              onMouseLeave={() => clearTooltipForTask(task)}
-              onFocus={(event) => showTooltipFromFocus(task, event)}
-              onBlur={() => clearTooltipForTask(task)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") clearTooltipForTask(task);
-              }}
               onClick={(event) => {
                 if (event.detail === 0) {
                   const bounds = event.currentTarget.getBoundingClientRect();

@@ -11,6 +11,10 @@
   background: #bdfffb;
 }
 
+.dayRowReadOnly .dayTitleText {
+  max-width: 100%;
+}
+
 .daySelector {
   box-sizing: border-box;
   display: flex;

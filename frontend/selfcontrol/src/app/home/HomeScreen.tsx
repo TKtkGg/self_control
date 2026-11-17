@@ -7,22 +7,14 @@ import ScheduleFrame from "@/components/schedule/ScheduleFrame";
 import TaskTimeline from "@/components/schedule/TaskTimeline";
 import Toast from "@/components/feedback/Toast";
 import { apiGet } from "@/lib/apiClient";
-import { toDayLabel } from "@/lib/dayOfWeek";
+import { getMondayBasedDayOfWeek, toDayLabel } from "@/lib/dayOfWeek";
+import { sortTasksByStartTime } from "@/lib/scheduleTime";
 import type { DaySchedule } from "@/types/schedule";
 import styles from "./home.module.css";
 
 type AuthStatusResponse = {
   authenticated: boolean;
 };
-
-function timeToMinutes(time: string): number {
-  const [hourValue, minuteValue] = time.split(":");
-  const hour = Number(hourValue);
-  const minute = Number(minuteValue);
-
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return 0;
-  return Math.max(0, Math.min(24 * 60, hour * 60 + minute));
-}
 
 function friendlyErrorMessage(error: unknown): string {
   if (error instanceof TypeError) {
@@ -49,7 +41,7 @@ export default function HomeScreen() {
 
     const loadTodaySchedule = async () => {
       setIsLoading(true);
-      const today = (new Date().getDay() + 6) % 7;
+      const today = getMondayBasedDayOfWeek();
       setDayOfWeek(today);
 
       try {
@@ -64,8 +56,9 @@ export default function HomeScreen() {
         const response = await apiGet(`/api/schedules/${today}`) as DaySchedule;
         if (cancelled) return;
 
-        const sortedTasks = [...(Array.isArray(response.tasks) ? response.tasks : [])]
-          .sort((first, second) => timeToMinutes(first.startTime) - timeToMinutes(second.startTime));
+        const sortedTasks = sortTasksByStartTime(
+          Array.isArray(response.tasks) ? response.tasks : [],
+        );
 
         setSchedule({ ...response, tasks: sortedTasks });
       } catch (error: unknown) {

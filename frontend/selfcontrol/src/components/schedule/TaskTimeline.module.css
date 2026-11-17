@@ -25,6 +25,10 @@
   cursor: pointer;
 }
 
+.timelineTaskReadOnly {
+  cursor: default;
+}
+
 .timelineTask:focus-visible {
   z-index: 1;
   outline: 3px solid #243238;

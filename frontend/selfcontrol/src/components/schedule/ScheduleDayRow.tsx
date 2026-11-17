@@ -7,27 +7,31 @@ type ScheduleDayRowProps = {
   dayName: string;
   shortLabel: string;
   title: string;
-  titleDraft: string;
   isSelected: boolean;
-  isEditing: boolean;
-  isSaving: boolean;
-  isEditButtonDisabled: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+  titleDraft?: string;
+  isEditing?: boolean;
+  isSaving?: boolean;
+  isEditButtonDisabled?: boolean;
   onSelect: () => void;
-  onStartEditing: () => void;
-  onTitleDraftChange: (value: string) => void;
-  onSave: () => void;
-  onCancelEditing: () => void;
+  onStartEditing?: () => void;
+  onTitleDraftChange?: (value: string) => void;
+  onSave?: () => void;
+  onCancelEditing?: () => void;
 };
 
 export default function ScheduleDayRow({
   dayName,
   shortLabel,
   title,
-  titleDraft,
   isSelected,
-  isEditing,
-  isSaving,
-  isEditButtonDisabled,
+  readOnly = false,
+  disabled = false,
+  titleDraft = "",
+  isEditing = false,
+  isSaving = false,
+  isEditButtonDisabled = false,
   onSelect,
   onStartEditing,
   onTitleDraftChange,
@@ -51,7 +55,7 @@ export default function ScheduleDayRow({
       return;
     }
 
-    onSave();
+    onSave?.();
   };
 
   const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -64,21 +68,21 @@ export default function ScheduleDayRow({
       event.preventDefault();
       event.stopPropagation();
       skipNextBlurRef.current = true;
-      onCancelEditing();
+      onCancelEditing?.();
     }
   };
 
   const handleDoubleClick = () => {
-    if (window.matchMedia("(max-width: 760px)").matches) return;
-    onStartEditing();
+    if (readOnly || window.matchMedia("(max-width: 760px)").matches) return;
+    onStartEditing?.();
   };
 
   return (
     <div
-      className={`${styles.dayRow} ${isSelected ? styles.dayRowSelected : ""}`}
+      className={`${styles.dayRow} ${isSelected ? styles.dayRowSelected : ""} ${readOnly ? styles.dayRowReadOnly : ""}`}
       role="listitem"
     >
-      {isEditing ? (
+      {!readOnly && isEditing ? (
         <div className={styles.dayTitleEditor}>
           <input
             ref={inputRef}
@@ -88,7 +92,7 @@ export default function ScheduleDayRow({
             aria-label={`${dayName}のタイトル`}
             value={titleDraft}
             disabled={isSaving}
-            onChange={(event) => onTitleDraftChange(event.target.value)}
+            onChange={(event) => onTitleDraftChange?.(event.target.value)}
             onBlur={handleInputBlur}
             onKeyDown={handleInputKeyDown}
           />
@@ -99,25 +103,30 @@ export default function ScheduleDayRow({
           className={styles.daySelector}
           type="button"
           aria-pressed={isSelected}
-          aria-label={`${title}（${shortLabel}）を選択`}
+          aria-label={readOnly
+            ? `${title}（${shortLabel}）、${dayName}を選択`
+            : `${title}（${shortLabel}）を選択`}
+          disabled={disabled}
           onClick={onSelect}
-          onDoubleClick={handleDoubleClick}
+          onDoubleClick={readOnly ? undefined : handleDoubleClick}
         >
           <span className={styles.dayTitleText}>{title}</span>
           <span className={styles.daySuffix}>（{shortLabel}）</span>
         </button>
       )}
 
-      <button
-        className={styles.mobileTitleEdit}
-        type="button"
-        aria-label={`${dayName}のタイトルを編集`}
-        title="タイトルを編集"
-        disabled={isEditButtonDisabled || isEditing}
-        onClick={onStartEditing}
-      >
-        <span aria-hidden="true">✎</span>
-      </button>
+      {!readOnly && (
+        <button
+          className={styles.mobileTitleEdit}
+          type="button"
+          aria-label={`${dayName}のタイトルを編集`}
+          title="タイトルを編集"
+          disabled={isEditButtonDisabled || isEditing}
+          onClick={onStartEditing}
+        >
+          <span aria-hidden="true">✎</span>
+        </button>
+      )}
     </div>
   );
 }

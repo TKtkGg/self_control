@@ -10,13 +10,14 @@ import {
 import { useRouter } from "next/navigation";
 import AuthenticatedPageLayout from "@/components/layout/AuthenticatedPageLayout";
 import { useAlarmRefresh } from "@/components/alarm/AlarmProvider";
+import ScheduleDayList from "@/components/schedule/ScheduleDayList";
 import ScheduleDayRow from "@/components/schedule/ScheduleDayRow";
-import ScheduleFrame from "@/components/schedule/ScheduleFrame";
+import ScheduleWorkspace from "@/components/schedule/ScheduleWorkspace";
 import TaskEditorDialog, { type TaskDraft } from "@/components/schedule/TaskEditorDialog";
-import TaskTimeline from "@/components/schedule/TaskTimeline";
 import Toast from "@/components/feedback/Toast";
 import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/apiClient";
-import { toDayLabel } from "@/lib/dayOfWeek";
+import { toDayLabel, toDayName } from "@/lib/dayOfWeek";
+import { formatTime, parseTimeParts, sortTasksByStartTime } from "@/lib/scheduleTime";
 import type { DaySchedule, Task } from "@/types/schedule";
 import styles from "./schedule.module.css";
 
@@ -33,35 +34,14 @@ type ScheduleModal =
   | { mode: "edit"; dayOfWeek: number; task: Task }
   | null;
 
-const WEEKDAYS = ["月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日"];
 const EMPTY_DRAFT: TaskDraft = { name: "", startTime: "00:00", endTime: "00:00" };
-
-function timeToMinutes(time: string): number {
-  const [hourValue, minuteValue] = time.split(":");
-  const hour = Number(hourValue);
-  const minute = Number(minuteValue);
-
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return 0;
-  return Math.max(0, Math.min(24 * 60, hour * 60 + minute));
-}
-
-function formatTime(time: string): string {
-  const [hourValue, minuteValue] = time.split(":");
-  const hour = Number(hourValue);
-  const minute = Number(minuteValue);
-
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return time;
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
 
 function sortSchedules(schedules: DaySchedule[] | undefined): DaySchedule[] {
   if (!Array.isArray(schedules)) return [];
 
   return schedules.map((schedule) => ({
     ...schedule,
-    tasks: [...(Array.isArray(schedule.tasks) ? schedule.tasks : [])].sort(
-      (first, second) => timeToMinutes(first.startTime) - timeToMinutes(second.startTime),
-    ),
+    tasks: sortTasksByStartTime(Array.isArray(schedule.tasks) ? schedule.tasks : []),
   }));
 }
 
@@ -91,15 +71,6 @@ function getErrorMessage(error: unknown, fallback: string): string {
   }
 
   return fallback;
-}
-
-function splitTime(time: string) {
-  const [hourValue, minuteValue] = time.split(":");
-  const hour = Number(hourValue);
-  const minute = Number(minuteValue);
-
-  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return null;
-  return { hour, minute };
 }
 
 export default function ScheduleScreen() {
@@ -259,8 +230,8 @@ export default function ScheduleScreen() {
       return null;
     }
 
-    const start = splitTime(taskDraft.startTime);
-    const end = splitTime(taskDraft.endTime);
+    const start = parseTimeParts(taskDraft.startTime);
+    const end = parseTimeParts(taskDraft.endTime);
     if (!start || !end) {
       showToast("開始時間と終了時間を入力してください。");
       return null;
@@ -343,33 +314,6 @@ export default function ScheduleScreen() {
     }
   };
 
-  const renderWeekday = (dayOfWeek: number) => {
-    const schedule = days.find((item) => item.dayOfWeek === dayOfWeek);
-    const shortLabel = toDayLabel(dayOfWeek);
-    const displayTitle = schedule?.title?.trim() || "タイトル";
-    const isSelected = selectedDay === dayOfWeek;
-    const isEditing = editingTitleDay === dayOfWeek;
-
-    return (
-      <ScheduleDayRow
-        key={dayOfWeek}
-        dayName={WEEKDAYS[dayOfWeek]}
-        shortLabel={shortLabel}
-        title={displayTitle}
-        titleDraft={titleDraft}
-        isSelected={isSelected}
-        isEditing={isEditing}
-        isSaving={isTitleSaving === dayOfWeek}
-        isEditButtonDisabled={!schedule || isTitleSaving !== null}
-        onSelect={() => setSelectedDay(dayOfWeek)}
-        onStartEditing={() => startTitleEditing(dayOfWeek)}
-        onTitleDraftChange={setTitleDraft}
-        onSave={() => void saveTitle(dayOfWeek)}
-        onCancelEditing={cancelTitleEditing}
-      />
-    );
-  };
-
   return (
     <AuthenticatedPageLayout
       activeItem="schedule"
@@ -395,47 +339,57 @@ export default function ScheduleScreen() {
         </>
       }
     >
-      <h1 className={styles.title}>
-        {selectedDay === null ? "曜日を選択してください" : `${WEEKDAYS[selectedDay]}の予定`}
-      </h1>
-
-      <TaskTimeline tasks={selectedTasks} />
-
-      <div className={styles.scheduleArea}>
-        <div className={styles.weekdayList} role="list" aria-label="曜日を選択">
-          {WEEKDAYS.map((_, dayOfWeek) => renderWeekday(dayOfWeek))}
-        </div>
-
-        <div className={styles.tableColumn}>
-          <ScheduleFrame
-            tasks={selectedTasks}
-            isLoading={isLoading}
-            ariaLabel="選択した曜日の予定"
-            renderTaskName={(task) => (
-              <button
-                className={styles.taskNameButton}
-                type="button"
-                onClick={() => selectedDay !== null && openEditModal(selectedDay, task)}
-                aria-label={`${task.name}、${formatTime(task.startTime)}から${formatTime(task.endTime)}を編集`}
-              >
-                {task.name}
-              </button>
+      <ScheduleWorkspace
+        title={selectedDay === null ? "曜日を選択してください" : `${toDayName(selectedDay)}の予定`}
+        tasks={selectedTasks}
+        isLoading={isLoading}
+        tableAriaLabel="選択した曜日の予定"
+        weekdayList={(
+          <ScheduleDayList
+            days={days}
+            selectedDay={selectedDay}
+            onSelect={setSelectedDay}
+            renderDay={({ dayOfWeek, dayName, shortLabel, title, isSelected, schedule, onSelect }) => (
+              <ScheduleDayRow
+                dayName={dayName}
+                shortLabel={shortLabel}
+                title={title}
+                titleDraft={titleDraft}
+                isSelected={isSelected}
+                isEditing={editingTitleDay === dayOfWeek}
+                isSaving={isTitleSaving === dayOfWeek}
+                isEditButtonDisabled={!schedule || isTitleSaving !== null}
+                onSelect={onSelect}
+                onStartEditing={() => startTitleEditing(dayOfWeek)}
+                onTitleDraftChange={setTitleDraft}
+                onSave={() => void saveTitle(dayOfWeek)}
+                onCancelEditing={cancelTitleEditing}
+              />
             )}
           />
-
-          {selectedDay !== null && (
-            <button
-              className={styles.addButton}
-              type="button"
-              aria-label={`${toDayLabel(selectedDay)}曜日に予定を追加`}
-              disabled={!selectedSchedule || isLoading}
-              onClick={() => openCreateModal(selectedDay)}
-            >
-              <span aria-hidden="true">+</span>
-            </button>
-          )}
-        </div>
-      </div>
+        )}
+        renderTaskName={(task) => (
+          <button
+            className={styles.taskNameButton}
+            type="button"
+            onClick={() => selectedDay !== null && openEditModal(selectedDay, task)}
+            aria-label={`${task.name}、${formatTime(task.startTime)}から${formatTime(task.endTime)}を編集`}
+          >
+            {task.name}
+          </button>
+        )}
+        tableActions={selectedDay !== null ? (
+          <button
+            className={styles.addButton}
+            type="button"
+            aria-label={`${toDayLabel(selectedDay)}曜日に予定を追加`}
+            disabled={!selectedSchedule || isLoading}
+            onClick={() => openCreateModal(selectedDay)}
+          >
+            <span aria-hidden="true">+</span>
+          </button>
+        ) : null}
+      />
     </AuthenticatedPageLayout>
   );
 }

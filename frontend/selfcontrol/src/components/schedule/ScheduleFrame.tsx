@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Task } from "@/types/schedule";
+import { formatTime } from "@/lib/scheduleTime";
 import styles from "./ScheduleFrame.module.css";
 
 type ScheduleFrameProps = {
@@ -10,15 +11,6 @@ type ScheduleFrameProps = {
   statusMessage?: string;
   statusMessageRole?: "status";
 };
-
-function formatTime(time: string): string {
-  const [hourValue, minuteValue] = time.split(":");
-  const hour = Number(hourValue);
-  const minute = Number(minuteValue);
-
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return time;
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
 
 export default function ScheduleFrame({
   tasks,

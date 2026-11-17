@@ -1,33 +1,3 @@
-.title {
-  margin: 0 0 40px;
-  color: #243238;
-  font-size: clamp(42px, 5vw, 64px);
-  font-weight: 700;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.scheduleArea {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
-  align-items: start;
-  gap: 16px;
-  margin-top: 46px;
-}
-
-.weekdayList {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.tableColumn {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-}
-
 .taskNameButton {
   display: block;
   width: 100%;
@@ -88,43 +58,7 @@
   outline-offset: -4px;
 }
 
-@media (max-width: 1200px) {
-  .scheduleArea {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-
-  .weekdayList {
-    width: min(600px, 100%);
-  }
-
-  .tableColumn {
-    width: min(600px, 100%);
-    align-items: stretch;
-  }
-
-  .addButton {
-    margin-inline: auto;
-  }
-}
-
 @media (max-width: 760px) {
-  .title {
-    margin-bottom: 22px;
-    font-size: clamp(31px, 8vw, 48px);
-    text-align: center;
-  }
-
-  .scheduleArea {
-    gap: 20px;
-    margin-top: 25px;
-  }
-
-  .weekdayList,
-  .tableColumn {
-    width: 100%;
-  }
-
   .taskNameButton {
     font-size: clamp(15px, 4vw, 20px);
   }
@@ -134,4 +68,3 @@
     height: 50px;
   }
 }
-

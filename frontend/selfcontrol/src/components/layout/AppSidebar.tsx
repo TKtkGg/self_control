@@ -10,9 +10,15 @@ import styles from "./AppSidebar.module.css";
 
 export type SidebarItem = "home" | "schedule" | "users" | "profile" | "settings";
 
+export type NavigationAttemptHandler = (
+  href: string,
+  continueNavigation: () => void,
+) => void;
+
 type AppSidebarProps = {
   activeItem: SidebarItem;
   onLogoutError: (message: string) => void;
+  onNavigationAttempt?: NavigationAttemptHandler;
 };
 
 const NAV_ITEMS: Array<{
@@ -39,12 +45,16 @@ function getErrorMessage(error: unknown): string {
     : "ログアウトに失敗しました。時間をおいて再度お試しください。";
 }
 
-export default function AppSidebar({ activeItem, onLogoutError }: AppSidebarProps) {
+export default function AppSidebar({
+  activeItem,
+  onLogoutError,
+  onNavigationAttempt,
+}: AppSidebarProps) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
   const { refreshAlarm } = useAlarmRefresh();
 
-  const handleLogout = async () => {
+  const performLogout = async () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
 
@@ -58,9 +68,32 @@ export default function AppSidebar({ activeItem, onLogoutError }: AppSidebarProp
     }
   };
 
+  const handleLogout = () => {
+    if (isLoggingOut) return;
+
+    if (onNavigationAttempt) {
+      onNavigationAttempt("/", () => void performLogout());
+      return;
+    }
+
+    void performLogout();
+  };
+
+  const handleNavigation = (href: string) => (event: { preventDefault: () => void }) => {
+    if (!onNavigationAttempt) return;
+
+    event.preventDefault();
+    onNavigationAttempt(href, () => router.push(href));
+  };
+
   return (
     <aside className={styles.sidebar} aria-label="メインナビゲーション">
-      <Link className={styles.brand} href="/home" aria-label="Self Control ホーム">
+      <Link
+        className={styles.brand}
+        href="/home"
+        aria-label="Self Control ホーム"
+        onNavigate={handleNavigation("/home")}
+      >
         Self Control
       </Link>
 
@@ -71,6 +104,7 @@ export default function AppSidebar({ activeItem, onLogoutError }: AppSidebarProp
             href={item.href}
             key={item.id}
             aria-current={activeItem === item.id ? "page" : undefined}
+            onNavigate={handleNavigation(item.href)}
           >
             <span className={styles.iconBox} aria-hidden="true">
               <Image

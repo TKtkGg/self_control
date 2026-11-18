@@ -1,0 +1,73 @@
+.loadingMessage {
+  margin: 0 0 10px;
+  color: #243238;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.likeCount {
+  margin: 18px 0 0 4px;
+  color: #243238;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 0 0 4px;
+}
+
+.actionButton {
+  width: 200px;
+  min-height: 60px;
+  padding: 7px 16px;
+  font-size: 23px;
+}
+
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  .loadingMessage {
+    margin: 0 0 18px;
+    text-align: center;
+  }
+
+  .likeCount {
+    margin-top: 16px;
+    font-size: 17px;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 0;
+  }
+
+  .actionButton {
+    width: auto;
+    min-width: 0;
+    min-height: 54px;
+    flex: 1 1 0;
+    padding-inline: 8px;
+    font-size: 18px;
+  }
+}

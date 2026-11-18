@@ -1,29 +1,13 @@
-.page {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1150px;
-  min-width: 0;
-  margin: 0 auto;
-  color: #243238;
-}
-
-.title {
-  max-width: 100%;
-  margin: 0 0 clamp(25px, 4vh, 42px);
-  color: #243238;
-  font-size: clamp(36px, 4.6vw, 58px);
-  font-weight: 700;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
 .username {
   overflow-wrap: anywhere;
 }
 
 .loading {
   box-sizing: border-box;
+  width: 100%;
+  max-width: 1150px;
   min-height: 540px;
+  margin: 0 auto;
   padding: 5px 0 25px;
 }
 
@@ -116,11 +100,6 @@
 }
 
 @media (max-width: 760px) {
-  .title {
-    margin-bottom: 24px;
-    font-size: clamp(31px, 8vw, 43px);
-  }
-
   .loading {
     min-height: 480px;
   }

@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import ButtonLink from "@/components/ui/buttons/ButtonLink";
 import Toast from "@/components/feedback/Toast";
 import AuthenticatedPageLayout from "@/components/layout/AuthenticatedPageLayout";
-import UserProfileCard from "@/components/users/UserProfileCard";
+import ProfileAvatar from "@/components/profile/ProfileAvatar";
+import ProfileContentLayout from "@/components/profile/ProfileContentLayout";
+import UserProfileDetails from "@/components/users/UserProfileDetails";
 import { apiDelete, apiGet, apiPost } from "@/lib/apiClient";
 import styles from "./user-detail.module.css";
 
@@ -177,46 +179,58 @@ export default function UserDetailScreen({ userId }: UserDetailScreenProps) {
       isBusy={isLoading || isLikePending}
       overlays={<Toast message={toast} onClose={() => setToast(null)} />}
     >
-      <section className={styles.page} aria-labelledby="user-profile-title">
-        {profile && (
-          <>
-            <h1 className={styles.title} id="user-profile-title">
-              <span className={styles.username}>{profile.username}</span> さんのプロフィール
-            </h1>
-            <UserProfileCard
-              key={profile.id}
+      {profile && (
+        <ProfileContentLayout
+          key={profile.id}
+          title={(
+            <>
+              <span className={styles.username}>{profile.username}</span>
+              {" さんのプロフィール"}
+            </>
+          )}
+          details={(
+            <UserProfileDetails
               profile={profile}
               isLikePending={isLikePending}
               onToggleLike={() => void handleToggleLike()}
               onShowSchedule={handleShowSchedule}
             />
-          </>
-        )}
+          )}
+          avatar={(
+            <ProfileAvatar
+              src={profile.icon ? `data:image/jpeg;base64,${profile.icon}` : null}
+              alt={`${profile.username}のプロフィール画像`}
+              fallbackAlt={`${profile.username}のプロフィール画像はありません`}
+              fallbackLabel="画像"
+            />
+          )}
+          isBusy={isLikePending}
+        />
+      )}
 
-        {isLoading && (
-          <div className={styles.loading} role="status" aria-live="polite" aria-busy="true">
-            <div className={styles.loadingTitle} />
-            <div className={styles.loadingContent}>
-              <div className={styles.loadingFields}>
-                <div className={styles.loadingField} />
-                <div className={styles.loadingFieldLarge} />
-              </div>
-              <div className={styles.loadingAvatar} />
+      {isLoading && (
+        <div className={styles.loading} role="status" aria-live="polite" aria-busy="true">
+          <div className={styles.loadingTitle} />
+          <div className={styles.loadingContent}>
+            <div className={styles.loadingFields}>
+              <div className={styles.loadingField} />
+              <div className={styles.loadingFieldLarge} />
             </div>
-            <span className={styles.loadingText}>プロフィールを読み込み中です…</span>
+            <div className={styles.loadingAvatar} />
           </div>
-        )}
+          <span className={styles.loadingText}>プロフィールを読み込み中です…</span>
+        </div>
+      )}
 
-        {hasLoadError && !isLoading && (
-          <div className={styles.errorPanel} role="status">
-            <h2>プロフィールを表示できません</h2>
-            <p>ユーザー一覧に戻って、もう一度お試しください。</p>
-            <ButtonLink href="/users" variant="cancel" className={styles.returnButton}>
-              ユーザー一覧へ戻る
-            </ButtonLink>
-          </div>
-        )}
-      </section>
+      {hasLoadError && !isLoading && (
+        <div className={styles.errorPanel} role="status">
+          <h2>プロフィールを表示できません</h2>
+          <p>ユーザー一覧に戻って、もう一度お試しください。</p>
+          <ButtonLink href="/users" variant="cancel" className={styles.returnButton}>
+            ユーザー一覧へ戻る
+          </ButtonLink>
+        </div>
+      )}
     </AuthenticatedPageLayout>
   );
 }

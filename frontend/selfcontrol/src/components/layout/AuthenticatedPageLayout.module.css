@@ -30,6 +30,10 @@
   padding-right: 16px;
 }
 
+.profileMain {
+  padding: 21px 32px 40px 51px;
+}
+
 @media (max-width: 760px) {
   .layout {
     flex-direction: column;
@@ -42,6 +46,10 @@
 
   .main {
     width: 100%;
+    padding: 20px 16px 32px;
+  }
+
+  .profileMain {
     padding: 20px 16px 32px;
   }
 }

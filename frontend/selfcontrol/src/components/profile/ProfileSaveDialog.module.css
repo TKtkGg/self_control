@@ -1,0 +1,70 @@
+.overlay {
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 62%);
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: min(630px, 100%);
+  padding: 24px 28px 28px;
+  border: 6px solid #bc825e;
+  border-radius: 34px;
+  background: #fff0e7;
+  color: #243238;
+  box-shadow: 0 14px 44px rgb(0 0 0 / 24%);
+  text-align: center;
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: clamp(23px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: clamp(24px, 8vw, 105px);
+  margin-top: 24px;
+}
+
+.saveButton,
+.cancelButton {
+  min-width: 120px;
+  min-height: 58px;
+  padding: 6px 14px;
+  font-size: 22px;
+}
+
+@media (max-width: 480px) {
+  .dialog {
+    padding: 22px 18px;
+    border-width: 5px;
+    border-radius: 26px;
+  }
+
+  .actions {
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .saveButton,
+  .cancelButton {
+    min-width: 0;
+    min-height: 52px;
+    flex: 1 1 0;
+    padding-inline: 8px;
+    font-size: 18px;
+  }
+}

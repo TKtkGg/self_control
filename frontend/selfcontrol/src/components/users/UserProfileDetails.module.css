@@ -1,0 +1,51 @@
+.emptyIntroduction {
+  color: #777;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  margin-top: 23px;
+}
+
+.likeGroup {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.likeCount {
+  margin: 0;
+  color: #243238;
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.likeButton {
+  min-width: 118px;
+  min-height: 48px;
+  padding: 5px 13px;
+  font-size: 18px;
+}
+
+.scheduleButton {
+  min-height: 52px;
+  padding: 7px 20px;
+  font-size: clamp(17px, 1.8vw, 22px);
+}
+
+@media (max-width: 760px) {
+  .actions {
+    gap: 16px;
+  }
+
+  .likeButton,
+  .scheduleButton {
+    min-height: 48px;
+  }
+}

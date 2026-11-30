@@ -30,7 +30,8 @@
   padding-right: 16px;
 }
 
-.profileMain {
+.profileMain,
+.settingsMain {
   padding: 21px 32px 40px 51px;
 }
 
@@ -49,7 +50,8 @@
     padding: 20px 16px 32px;
   }
 
-  .profileMain {
+  .profileMain,
+  .settingsMain {
     padding: 20px 16px 32px;
   }
 }

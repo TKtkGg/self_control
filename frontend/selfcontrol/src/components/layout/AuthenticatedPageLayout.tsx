@@ -8,7 +8,7 @@ export type { NavigationAttemptHandler } from "./AppSidebar";
 
 type AuthenticatedPageLayoutProps = {
   activeItem: SidebarItem;
-  mainVariant: "home" | "schedule" | "users" | "profile";
+  mainVariant: "home" | "schedule" | "users" | "profile" | "settings";
   onLogoutError: (message: string) => void;
   onNavigationAttempt?: NavigationAttemptHandler;
   isBusy?: boolean;
@@ -33,6 +33,8 @@ export default function AuthenticatedPageLayout({
       ? styles.scheduleMain
       : mainVariant === "profile"
         ? styles.profileMain
+        : mainVariant === "settings"
+          ? styles.settingsMain
         : "";
 
   return (

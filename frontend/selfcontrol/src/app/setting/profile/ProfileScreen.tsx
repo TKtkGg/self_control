@@ -15,7 +15,7 @@ import AuthenticatedPageLayout, {
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
 import ProfileContentLayout from "@/components/profile/ProfileContentLayout";
 import ProfileField from "@/components/profile/ProfileField";
-import ProfileSaveDialog from "@/components/profile/ProfileSaveDialog";
+import SaveConfirmDialog from "@/components/feedback/SaveConfirmDialog";
 import Toast from "@/components/feedback/Toast";
 import Button from "@/components/ui/buttons/Button";
 import { apiGet, apiPatch } from "@/lib/apiClient";
@@ -337,7 +337,8 @@ export default function ProfileScreen() {
         <>
           <Toast message={toast} onClose={() => setToast(null)} />
           {dialogIntent && (
-            <ProfileSaveDialog
+            <SaveConfirmDialog
+              title="プロフィールを保存しますか？"
               isSaving={isSaving}
               onConfirm={() => void confirmSave()}
               onCancel={cancelDialog}
@@ -404,15 +405,6 @@ export default function ProfileScreen() {
                   onClick={openSaveDialog}
                 >
                   保存
-                </Button>
-                <Button
-                  type="button"
-                  variant="cancel"
-                  className={styles.actionButton}
-                  disabled={isLoading || !savedProfile || isSaving}
-                  onClick={restoreSavedProfile}
-                >
-                  キャンセル
                 </Button>
               </div>
             </div>

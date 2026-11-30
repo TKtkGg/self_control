@@ -2,21 +2,23 @@
 
 import { useEffect, useRef } from "react";
 import Button from "@/components/ui/buttons/Button";
-import styles from "./ProfileSaveDialog.module.css";
+import styles from "./SaveConfirmDialog.module.css";
 
-type ProfileSaveDialogProps = {
+type SaveConfirmDialogProps = {
+  title: string;
   isSaving: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   onDismiss: () => void;
 };
 
-export default function ProfileSaveDialog({
+export default function SaveConfirmDialog({
+  title,
   isSaving,
   onConfirm,
   onCancel,
   onDismiss,
-}: ProfileSaveDialogProps) {
+}: SaveConfirmDialogProps) {
   const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -47,10 +49,10 @@ export default function ProfileSaveDialog({
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
 
-      if (event.shiftKey && document.activeElement === first) {
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog)) {
         event.preventDefault();
         first.focus();
       }
@@ -75,10 +77,10 @@ export default function ProfileSaveDialog({
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="profile-save-dialog-title"
+        aria-labelledby="save-confirm-dialog-title"
         tabIndex={-1}
       >
-        <h2 id="profile-save-dialog-title">プロフィールを保存しますか？</h2>
+        <h2 id="save-confirm-dialog-title">{title}</h2>
 
         <div className={styles.actions}>
           <Button

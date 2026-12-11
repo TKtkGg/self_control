@@ -1,0 +1,109 @@
+.field {
+  min-width: 0;
+}
+
+.field + .field {
+  margin-top: 24px;
+}
+
+.label {
+  display: block;
+  margin: 0 0 9px 8px;
+  color: #243238;
+  font-size: clamp(23px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 5px solid #d6a181;
+  border-radius: 30px;
+  background: #fff;
+  color: #243238;
+}
+
+.single {
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  padding: 8px 25px;
+}
+
+.multiline {
+  min-height: 205px;
+  padding: 16px 22px;
+}
+
+.content:focus-within {
+  outline: 3px solid #243238;
+  outline-offset: 3px;
+}
+
+.content input,
+.content textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.content input {
+  font-size: clamp(20px, 2.1vw, 28px);
+  line-height: 1.4;
+}
+
+.content textarea {
+  min-height: 165px;
+  resize: vertical;
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.content input::placeholder,
+.content textarea::placeholder {
+  color: #8d8d8d;
+  opacity: 1;
+}
+
+.content p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 700;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .field + .field {
+    margin-top: 20px;
+  }
+
+  .label {
+    margin-bottom: 9px;
+    font-size: clamp(20px, 5vw, 28px);
+  }
+
+  .multiline {
+    min-height: 150px;
+    padding: 12px 14px;
+  }
+
+  .content textarea {
+    min-height: 110px;
+    font-size: 17px;
+  }
+}

@@ -1,0 +1,70 @@
+.taskNameButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #243238;
+  font: inherit;
+  font-size: clamp(19px, 2vw, 27px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.taskNameButton:hover {
+  text-decoration: underline;
+  text-decoration-color: #bc825e;
+  text-underline-offset: 4px;
+}
+
+.addButton {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 10px auto 0;
+  place-items: center;
+  padding: 0 0 3px;
+  border: 2px solid #243238;
+  border-radius: 50%;
+  background: #d6fffc;
+  color: #243238;
+  font: inherit;
+  cursor: pointer;
+}
+
+.addButton span {
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.addButton:hover:not(:disabled) {
+  background: #bdfffb;
+}
+
+.addButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.taskNameButton:focus-visible,
+.addButton:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid #243238;
+  outline-offset: -4px;
+}
+
+@media (max-width: 760px) {
+  .taskNameButton {
+    font-size: clamp(15px, 4vw, 20px);
+  }
+
+  .addButton {
+    width: 50px;
+    height: 50px;
+  }
+}

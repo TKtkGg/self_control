@@ -1,0 +1,99 @@
+.page {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: clip;
+  padding: 0 16px 47px;
+  background-color: #fff0e7;
+  color: #243238;
+}
+
+.appTitle {
+  flex: none;
+  margin: -4px 0 0;
+  color: #243238;
+  font-size: clamp(40px, 7.5vw, 96px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.panel {
+  box-sizing: border-box;
+  width: min(564px, 100%);
+  flex: none;
+  margin-top: 24px;
+  border: 6px solid #bc825e;
+  border-radius: 34px;
+  background-color: #fff0e7;
+}
+
+.loginPanel {
+  height: 650px;
+  padding: 22px 41.5px 0;
+}
+
+.signupPanel {
+  height: 648px;
+  padding: 11px 41.5px 0;
+}
+
+.panelTitle {
+  margin: 0;
+  color: #243238;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.signupPanelTitle {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .page {
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .appTitle {
+    margin-top: 0;
+    font-size: clamp(40px, 10vw, 64px);
+    line-height: 1.1;
+  }
+
+  .panel {
+    width: min(564px, 100%);
+    height: auto;
+    margin-top: 16px;
+    padding: 20px clamp(16px, 5vw, 32px) 30px;
+    border-radius: clamp(24px, 6vw, 34px);
+  }
+
+  .loginPanel {
+    min-height: clamp(540px, calc(100svh - 130px), 650px);
+  }
+
+  .signupPanel {
+    min-height: clamp(540px, calc(100svh - 130px), 648px);
+  }
+
+  .loginPanelTitle {
+    font-size: clamp(32px, 8vw, 42px);
+  }
+
+  .signupPanelTitle {
+    font-size: clamp(28px, 7.2vw, 42px);
+  }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .page {
+    justify-content: flex-start;
+  }
+}

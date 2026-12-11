@@ -1,0 +1,55 @@
+.avatar {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  width: min(100%, 330px);
+  aspect-ratio: 1;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  padding: 20px;
+  border: 5px solid #d6a181;
+  border-radius: 50%;
+  background: #d9d9d9;
+  color: #243238;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+button.avatar {
+  cursor: pointer;
+  appearance: none;
+}
+
+button.avatar:hover:not(:disabled) {
+  background-color: #d0d0d0;
+}
+
+button.avatar:focus-visible {
+  outline: 4px solid #243238;
+  outline-offset: 4px;
+}
+
+button.avatar:disabled {
+  cursor: wait;
+  opacity: 0.85;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.fallback {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .avatar {
+    width: min(58vw, 230px);
+    font-size: 18px;
+  }
+}

@@ -2,13 +2,13 @@ package com.tktkgg.selfcontrol.service.user;
 
 import java.util.UUID;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.tktkgg.selfcontrol.repository.UserRepository;
@@ -16,7 +16,6 @@ import com.tktkgg.selfcontrol.service.auth.AuthService;
 import com.tktkgg.selfcontrol.entity.User;
 import com.tktkgg.selfcontrol.entity.Like;
 import com.tktkgg.selfcontrol.repository.LikeRepository;
-import com.tktkgg.selfcontrol.repository.SettingRepository;
 import com.tktkgg.selfcontrol.dto.response.UserResponse;
 import com.tktkgg.selfcontrol.dto.response.UsersResponse;
 import com.tktkgg.selfcontrol.dto.response.LikeCountResponse;
@@ -26,13 +25,11 @@ import com.tktkgg.selfcontrol.exception.ApiException;
 public class UserService {
     private final LikeRepository likeRepository;
     private final UserRepository userRepository;
-    private final SettingRepository settingRepository;
     private final AuthService authService;
 
-    public UserService(UserRepository userRepository, LikeRepository likeRepository, SettingRepository settingRepository, AuthService authService) {
+    public UserService(UserRepository userRepository, LikeRepository likeRepository, AuthService authService) {
         this.likeRepository = likeRepository;
         this.userRepository = userRepository;
-        this.settingRepository = settingRepository;
         this.authService = authService;
     }
 
@@ -44,31 +41,34 @@ public class UserService {
             );
         }
 
-        Pageable pageable = PageRequest.of(page, size);
-        Page<User> users;
+        String normalizedUsername = username == null ? "" : username.trim();
+        String escapedUsername = normalizedUsername
+            .replace("!", "!!")
+            .replace("%", "!%")
+            .replace("_", "!_");
 
-        if (username == null || username.trim().isEmpty()) {
-            users = userRepository.findAll(pageable);
-        } else {
-            users = userRepository.findByUsernameContainingIgnoreCase(
-                username.trim(), 
-                pageable
-            );
-        }
-        
-        List<UserResponse> userResponses = 
-            users.stream().map(user -> 
-                new UserResponse(user.getId(), user.getUsername())
-            ).filter(user -> !user.id().equals(authService.getCurrentUserId())
-            ).filter(user -> settingRepository.findByUserId(user.id()).
-                                orElseThrow(() -> ApiException.internalServerError(
-                                    "SETTING_NOT_FOUND",
-                                    "User setting is missing."
-                                ))
-                                .getIsPublic() == true)
-            .collect(Collectors.toList());
+        Pageable pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by(Sort.Order.asc("createdAt"), Sort.Order.asc("id"))
+        );
+        Page<User> users = userRepository.findVisibleUsersExceptCurrent(
+            authService.getCurrentUserId(),
+            escapedUsername,
+            pageable
+        );
 
-        return new UsersResponse(userResponses, page, size, users.hasNext());
+        List<UserResponse> userResponses = users.getContent().stream()
+            .map(user -> new UserResponse(user.getId(), user.getUsername()))
+            .toList();
+
+        return new UsersResponse(
+            userResponses,
+            users.getNumber(),
+            users.getSize(),
+            users.hasNext(),
+            users.getTotalPages()
+        );
     }
 
     public LikeCountResponse likeUser(UUID targetUserId) {

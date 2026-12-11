@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import GlobalAlarm from "@/components/GlobalAlarm";
-import { AlarmProvider } from "@/components/AlarmProvider";
+import GlobalAlarm from "@/components/alarm/GlobalAlarm";
+import { AlarmProvider } from "@/components/alarm/AlarmProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

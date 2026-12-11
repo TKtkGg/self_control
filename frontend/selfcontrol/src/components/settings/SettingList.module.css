@@ -1,0 +1,26 @@
+.list {
+  width: 100%;
+  max-width: 100%;
+  margin-top: clamp(42px, 8vh, 78px);
+  border-top: 3px solid #bc825e;
+}
+
+.row {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 3px solid #bc825e;
+}
+
+@media (max-width: 760px) {
+  .list {
+    margin-top: 38px;
+  }
+
+  .row {
+    min-height: 92px;
+    padding: 12px 2px;
+  }
+}

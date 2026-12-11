@@ -1,0 +1,105 @@
+.control {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.label {
+  min-width: 0;
+  color: #243238;
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.switch {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 84px;
+  height: 56px;
+  flex: 0 0 84px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.switch:focus-visible {
+  outline: 4px solid #243238;
+  outline-offset: 3px;
+}
+
+.switch:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+.track {
+  position: absolute;
+  inset: 11px 4px;
+  border-radius: 999px;
+  background: #bbb;
+  transition: background-color 160ms ease;
+}
+
+.enabled {
+  background: #5fe0db;
+}
+
+.knob {
+  position: absolute;
+  top: 14px;
+  left: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #d9d9d9;
+  box-shadow: 0 1px 4px rgb(36 50 56 / 18%);
+  transition: transform 160ms ease;
+}
+
+.knobEnabled {
+  transform: translateX(40px);
+}
+
+@media (max-width: 480px) {
+  .control {
+    gap: 12px;
+  }
+
+  .switch {
+    width: 80px;
+    height: 56px;
+    flex-basis: 80px;
+  }
+
+  .track {
+    inset: 11px 3px;
+  }
+
+  .knob {
+    top: 15px;
+    left: 7px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .knobEnabled {
+    transform: translateX(38px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .knob {
+    transition: none;
+  }
+}

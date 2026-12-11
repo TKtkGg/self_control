@@ -1,46 +1,10 @@
-"use client";
-
-import { useState } from "react";
-import { apiAuthPost } from "@/lib/apiClient";
-import { useAlarmRefresh } from "@/components/AlarmProvider";
-import { useRouter } from "next/navigation";
+import AuthPageLayout from "@/components/layout/AuthPageLayout";
+import LoginForm from "./LoginForm";
 
 export default function LoginPage() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
-    const router = useRouter();
-    const { refreshAlarm } = useAlarmRefresh();
-
-    const handleSubmit = async () => {
-        try {
-            await apiAuthPost("/api/auth/login", {
-                email,
-                password,
-            });
-            setSuccess("ログインに成功しました");
-            refreshAlarm();
-            router.push("/home");
-        } catch (error: unknown) {
-            if(error instanceof Error) {
-                setError(error.message);
-            } else {
-                setError("通信に失敗しました");
-            }
-        }
-    }
-
-    return (
-        <div>
-            <h1>Login</h1>
-            <div>
-                <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-                <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </div>
-            <button onClick={handleSubmit}>Login</button>
-            {error && <p>{error}</p>}
-            {success && <p>{success}</p>}
-        </div>
-    );
+  return (
+    <AuthPageLayout variant="login" panelTitle="ログイン">
+      <LoginForm />
+    </AuthPageLayout>
+  );
 }

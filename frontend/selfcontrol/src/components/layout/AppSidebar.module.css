@@ -1,0 +1,156 @@
+.sidebar {
+  position: relative;
+  box-sizing: border-box;
+  width: 324px;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex: 0 0 324px;
+  padding-top: 20px;
+  overflow: hidden;
+  background: #fff0e7;
+  color: #243238;
+}
+
+.brand {
+  display: block;
+  margin: 0 20px 64px 36px;
+  color: #243238;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.navItem {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 85px;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px 8px 25px;
+  border: 0;
+  background: transparent;
+  color: #243238;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.navItem:hover {
+  background: rgb(189 255 251 / 55%);
+}
+
+.active,
+.active:hover {
+  background: #bdfffb;
+}
+
+.navItem:focus-visible,
+.brand:focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 3px solid #243238;
+  outline-offset: -4px;
+}
+
+.navItem:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.iconBox {
+  display: flex;
+  width: 51px;
+  height: 51px;
+  flex: 0 0 51px;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.navLabel {
+  min-width: 0;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sidebarDivider {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 939px;
+  height: 5px;
+  max-width: none;
+  transform: translate(-50%, -50%) rotate(90deg);
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    width: 100%;
+    min-height: 0;
+    flex: none;
+    padding: 12px 12px 10px;
+    overflow: visible;
+    border-bottom: 3px solid #bc825e;
+  }
+
+  .brand {
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto 10px;
+    font-size: clamp(26px, 7vw, 36px);
+  }
+
+  .navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .navItem {
+    min-width: 0;
+    min-height: 64px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border-radius: 4px;
+    text-align: center;
+  }
+
+  .iconBox {
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+  }
+
+  .navLabel {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: clamp(10px, 3.2vw, 13px);
+    line-height: 1.25;
+    text-overflow: ellipsis;
+  }
+
+  .sidebarDivider {
+    display: none;
+  }
+}

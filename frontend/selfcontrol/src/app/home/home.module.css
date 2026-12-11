@@ -1,0 +1,26 @@
+.title {
+  margin: 0 0 40px;
+  color: #243238;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.frameContainer {
+  width: min(600px, 100%);
+  margin-top: 46px;
+}
+
+@media (max-width: 760px) {
+  .title {
+    margin-bottom: 22px;
+    font-size: clamp(31px, 8vw, 48px);
+    text-align: center;
+  }
+
+  .frameContainer {
+    width: 100%;
+    margin-top: 22px;
+  }
+}

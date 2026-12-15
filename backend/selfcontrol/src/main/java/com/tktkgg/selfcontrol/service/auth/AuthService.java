@@ -4,7 +4,6 @@ import java.util.Optional;
 import java.util.List;
 import java.time.DayOfWeek;
 import java.util.UUID;
-import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

@@ -14,10 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.test.context.ActiveProfiles;
 
 import com.tktkgg.selfcontrol.exception.RateLimitExceededException;
 
 @SpringBootTest 
+@ActiveProfiles("test")
 class LoginRateLimitServiceTest {
     private static final String IP_KEY_PREFIX =
         "self-control:login-rate-limit-ip:";

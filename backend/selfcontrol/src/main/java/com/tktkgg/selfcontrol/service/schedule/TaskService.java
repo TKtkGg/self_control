@@ -54,16 +54,27 @@ public class TaskService  {
             );
     }
 
-    public void createTask(int dayOfWeek, int startHour, int startMinute, int endHour, int endMinute, String name) {
+    @Transactional
+    public void createTask(
+        int dayOfWeek,
+        int startHour,
+        int startMinute,
+        int endHour,
+        int endMinute,
+        String name
+    ) {
         LocalTime startTime = toLocalTime(startHour, startMinute);
         LocalTime endTime = toLocalTime(endHour, endMinute);
-
-        Task task = new Task();
 
         Schedule schedule = 
             scheduleRepository.findByUserIdAndDayOfWeek(
                 authService.getCurrentUserId(), toDayOfWeek(dayOfWeek)
             ).orElseThrow(() -> 
+                ApiException.notFound("SCHEDULE_NOT_FOUND", "Schedule not found.")
+            );
+        
+        schedule = scheduleRepository.findByIdForUpdate(schedule.getId())
+            .orElseThrow(() ->
                 ApiException.notFound("SCHEDULE_NOT_FOUND", "Schedule not found.")
             );
         
@@ -74,6 +85,7 @@ public class TaskService  {
             );
         }
 
+        Task task = new Task();
         task.setSchedule(schedule);
         task.setStartTime(startTime);
         task.setEndTime(endTime);
@@ -82,7 +94,25 @@ public class TaskService  {
     }
 
     @Transactional 
-    public void updateTask(UUID taskId, int startHour, int startMinute, int endHour, int endMinute, String name, Long expectedVersion) {
+    public void updateTask(
+        UUID taskId,
+        int startHour,
+        int startMinute,
+        int endHour,
+        int endMinute,
+        String name,
+        Long expectedVersion
+    ) {
+        UUID scheduleId = taskRepository.findScheduleIdByTaskId(taskId)
+            .orElseThrow(() ->
+                ApiException.notFound("TASK_NOT_FOUND", "Task not found.")
+            );
+        
+        Schedule lockedSchedule = scheduleRepository.findByIdForUpdate(scheduleId)
+            .orElseThrow(() ->
+                ApiException.notFound("SCHEDULE_NOT_FOUND", "Schedule not found.")
+            );
+
         Task task = taskRepository.findById(taskId).orElseThrow(() -> 
             ApiException.notFound("TASK_NOT_FOUND", "Task not found.")
         );
@@ -99,7 +129,7 @@ public class TaskService  {
         LocalTime startTime = toLocalTime(startHour, startMinute);
         LocalTime endTime = toLocalTime(endHour, endMinute);
 
-        if (!isValidTime(startTime, endTime, task.getSchedule().getId(), task.getId())) {
+        if (!isValidTime(startTime, endTime, lockedSchedule.getId(), task.getId())) {
             throw ApiException.badRequest(
                 "INVALID_TASK_TIME",
                 "Start time must be before end time and tasks must not overlap."
@@ -109,10 +139,23 @@ public class TaskService  {
         task.setStartTime(startTime);
         task.setEndTime(endTime);
         task.setName(name);
+
         taskRepository.save(task);
     }
 
+    @Transactional
     public void deleteTask(UUID taskId) {
+
+        UUID scheduleId = taskRepository.findScheduleIdByTaskId(taskId)
+            .orElseThrow(() ->
+                ApiException.notFound("TASK_NOT_FOUND", "Task not found.")
+            );
+        
+        scheduleRepository.findByIdForUpdate(scheduleId)
+            .orElseThrow(() ->
+                ApiException.notFound("SCHEDULE_NOT_FOUND", "Schedule not found.")
+            );
+
         Task task = taskRepository.findById(taskId).orElseThrow(() -> 
             ApiException.notFound("TASK_NOT_FOUND", "Task not found.")
         );

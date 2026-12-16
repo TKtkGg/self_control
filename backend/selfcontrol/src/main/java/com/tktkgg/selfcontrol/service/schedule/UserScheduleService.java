@@ -3,13 +3,11 @@ package com.tktkgg.selfcontrol.service.schedule;
 import org.springframework.stereotype.Service;
 
 import com.tktkgg.selfcontrol.repository.ScheduleRepository;
-import com.tktkgg.selfcontrol.repository.SettingRepository;
 import com.tktkgg.selfcontrol.repository.TaskRepository;
 import com.tktkgg.selfcontrol.service.auth.AuthService;
 import com.tktkgg.selfcontrol.service.user.UserAccessService;
 import com.tktkgg.selfcontrol.dto.response.UserScheduleResponse;
 import com.tktkgg.selfcontrol.entity.Schedule;
-import com.tktkgg.selfcontrol.entity.Setting;
 import com.tktkgg.selfcontrol.entity.Task;
 import com.tktkgg.selfcontrol.dto.response.DayScheduleResponse;
 import com.tktkgg.selfcontrol.dto.response.TaskResponse;
@@ -25,20 +23,17 @@ import com.tktkgg.selfcontrol.exception.ApiException;
 public class UserScheduleService {
     private final ScheduleRepository scheduleRepository;
     private final TaskRepository taskRepository;
-    private final SettingRepository settingRepository;
     private final AuthService authService;
     private final UserAccessService userAccessService;
 
     public UserScheduleService(
         ScheduleRepository scheduleRepository, 
         TaskRepository taskRepository,
-        SettingRepository settingRepository,
         AuthService authService,
         UserAccessService userAccessService
     ) {
         this.scheduleRepository = scheduleRepository;
         this.taskRepository = taskRepository;
-        this.settingRepository = settingRepository;
         this.authService = authService;
         this.userAccessService = userAccessService;
     }

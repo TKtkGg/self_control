@@ -9,6 +9,7 @@ public record UpdateProfileRequest(
     @Size(max = 20)
     String username, 
 
+    @Size(max = 2 * 1024 * 1024)
     byte[] icon, 
 
     @Size(max = 500)

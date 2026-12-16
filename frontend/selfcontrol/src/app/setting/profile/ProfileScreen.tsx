@@ -19,6 +19,7 @@ import SaveConfirmDialog from "@/components/feedback/SaveConfirmDialog";
 import Toast from "@/components/feedback/Toast";
 import Button from "@/components/ui/buttons/Button";
 import { apiGet, apiPatch } from "@/lib/apiClient";
+import { resizeProfileImage } from "@/lib/profileImage";
 import styles from "./profile.module.css";
 
 type ProfileRecord = {
@@ -118,7 +119,8 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export default function ProfileScreen() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const fileReaderRef = useRef<FileReader | null>(null);
+  const iconProcessingVersionRef = useRef(0);
+  const [isProcessingIcon, setIsProcessingIcon] = useState(false);
   const [savedProfile, setSavedProfile] = useState<ProfileRecord | null>(null);
   const [draft, setDraft] = useState<ProfileDraft>(EMPTY_DRAFT);
   const [iconPreviewSrc, setIconPreviewSrc] = useState<string | null>(null);
@@ -173,13 +175,13 @@ export default function ProfileScreen() {
     void loadProfile();
     return () => {
       active = false;
-      fileReaderRef.current?.abort();
+      iconProcessingVersionRef.current += 1;
     };
   }, [router]);
 
   const clearSelectedFile = useCallback(() => {
-    fileReaderRef.current?.abort();
-    fileReaderRef.current = null;
+    iconProcessingVersionRef.current += 1;
+    setIsProcessingIcon(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }, []);
 
@@ -191,6 +193,11 @@ export default function ProfileScreen() {
   }, [clearSelectedFile, savedProfile]);
 
   const requestNavigation: NavigationAttemptHandler = useCallback((href, continueNavigation) => {
+    if (isProcessingIcon) {
+      setToast("画像を処理しています。完了後に移動してください。");
+      return;
+    }
+    
     if (!hasUnsavedChanges) {
       continueNavigation();
       return;
@@ -198,10 +205,16 @@ export default function ProfileScreen() {
 
     setPendingNavigation({ href, continueNavigation });
     setDialogIntent("navigation");
-  }, [hasUnsavedChanges]);
+  }, [hasUnsavedChanges, isProcessingIcon]);
 
   const openSaveDialog = () => {
     if (!savedProfile || isLoading || isSaving) return;
+
+    if (isProcessingIcon) {
+      setToast("画像を処理しています。完了後に移動してください。");
+      return;
+    }
+
     setPendingNavigation(null);
     setDialogIntent("save");
   };
@@ -230,6 +243,11 @@ export default function ProfileScreen() {
 
   const confirmSave = async () => {
     if (!savedProfile || isSaving || !dialogIntent) return;
+
+    if (isProcessingIcon) {
+      setToast("画像を処理しています。完了後に移動してください。");
+      return;
+    }
 
     if (draft.username.trim().length === 0) {
       setToast("名前を入力してください。");
@@ -286,43 +304,47 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleIconChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleIconChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
     if (!file) return;
+
+    clearSelectedFile();
+    const processingVersion = iconProcessingVersionRef.current;
+    setIsProcessingIcon(true);
+
+    try {
+      const dataUrl = await resizeProfileImage(file);
+
+      if (processingVersion !== iconProcessingVersionRef.current) return;
+
+      const separatorIndex = dataUrl.indexOf(",");
+      const base64 = separatorIndex >= 0
+        ? dataUrl.slice(separatorIndex + 1) : "";
+      
+        if (!base64) {
+          throw new Error("画像を読み込めませんでした。");
+        }
+
+        setDraft((current) => ({ ...current, icon: base64 }));
+        setIconPreviewSrc(dataUrl);
+    } catch (error: unknown) {
+      if (processingVersion !== iconProcessingVersionRef.current) return;
+
+      setToast(
+        error instanceof Error
+          ? error.message : "画像を処理できませんでした。",
+      );
+    } finally {
+      if (processingVersion === iconProcessingVersionRef.current) {
+        setIsProcessingIcon(false);
+      }
+    }
 
     if (!file.type.startsWith("image/")) {
       setToast("画像ファイルを選択してください。");
       return;
     }
-
-    clearSelectedFile();
-    const reader = new FileReader();
-    fileReaderRef.current = reader;
-    reader.onload = () => {
-      if (typeof reader.result !== "string") {
-        setToast("画像を読み込めませんでした。");
-        fileReaderRef.current = null;
-        return;
-      }
-
-      const separatorIndex = reader.result.indexOf(",");
-      const base64 = separatorIndex >= 0 ? reader.result.slice(separatorIndex + 1) : "";
-      if (!base64) {
-        setToast("画像を読み込めませんでした。");
-        fileReaderRef.current = null;
-        return;
-      }
-
-      setDraft((current) => ({ ...current, icon: base64 }));
-      setIconPreviewSrc(reader.result as string);
-      fileReaderRef.current = null;
-    };
-    reader.onerror = () => {
-      setToast("画像を読み込めませんでした。");
-      fileReaderRef.current = null;
-    };
-    reader.readAsDataURL(file);
   };
 
   return (
@@ -331,7 +353,7 @@ export default function ProfileScreen() {
       mainVariant="profile"
       onLogoutError={setToast}
       onNavigationAttempt={requestNavigation}
-      isBusy={isLoading || isSaving}
+      isBusy={isLoading || isSaving || isProcessingIcon}
       isContentInert={dialogIntent !== null}
       overlays={(
         <>
@@ -367,7 +389,7 @@ export default function ProfileScreen() {
                   value={draft.username}
                   maxLength={20}
                   autoComplete="username"
-                  disabled={isLoading || !savedProfile || isSaving}
+                  disabled={isLoading || !savedProfile || isSaving || isProcessingIcon}
                   onChange={(event) => setDraft((current) => ({
                     ...current,
                     username: event.target.value,
@@ -385,7 +407,7 @@ export default function ProfileScreen() {
                   value={draft.selfIntroduce}
                   placeholder="自己紹介を入力"
                   maxLength={500}
-                  disabled={isLoading || !savedProfile || isSaving}
+                  disabled={isLoading || !savedProfile || isSaving || isProcessingIcon}
                   onChange={(event) => setDraft((current) => ({
                     ...current,
                     selfIntroduce: event.target.value,
@@ -401,7 +423,7 @@ export default function ProfileScreen() {
                 <Button
                   type="button"
                   className={styles.actionButton}
-                  disabled={isLoading || !savedProfile || isSaving}
+                  disabled={isLoading || !savedProfile || isSaving || isProcessingIcon}
                   onClick={openSaveDialog}
                 >
                   保存
@@ -418,7 +440,7 @@ export default function ProfileScreen() {
               type="file"
               accept="image/*"
               aria-label="プロフィールアイコン画像を選択"
-              disabled={isLoading || !savedProfile || isSaving}
+              disabled={isLoading || !savedProfile || isSaving || isProcessingIcon}
               onChange={handleIconChange}
             />
             <ProfileAvatar
@@ -426,7 +448,7 @@ export default function ProfileScreen() {
               alt="プロフィール画像"
               fallbackLabel="アイコンを選択"
               actionLabel={iconPreviewSrc ? "プロフィールアイコンを変更" : "アイコンを選択"}
-              disabled={isLoading || !savedProfile || isSaving}
+              disabled={isLoading || !savedProfile || isSaving || isProcessingIcon}
               onSelect={() => fileInputRef.current?.click()}
             />
           </>

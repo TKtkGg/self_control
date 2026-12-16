@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.Base64;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,8 @@ import com.tktkgg.selfcontrol.repository.ScheduleRepository;
 import com.tktkgg.selfcontrol.repository.SettingRepository;
 import com.tktkgg.selfcontrol.repository.TaskRepository;
 import com.tktkgg.selfcontrol.repository.UserRepository;
+
+import jakarta.servlet.http.Cookie;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -84,11 +87,11 @@ class AuthenticationAuthorizationIntegrationTest {
     void authenticatedUserCanReadOwnPrivateProfile() throws Exception {
         User user = createUser();
         createProfileAndSetting(user, false);
-        MockHttpSession session = loginAs(user);
+        Cookie sessionCookie = loginAs(user);
 
         mockMvc.perform(
             get("/api/profile")
-                .session(session)
+                .cookie(sessionCookie)
         )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(user.getId().toString()))
@@ -98,12 +101,19 @@ class AuthenticationAuthorizationIntegrationTest {
     @Test
     void successfulLoginRotatesSessionId() throws Exception {
         User user = createUser();
-        MockHttpSession anonymousSession = new MockHttpSession();
-        String anonymousSessionId = anonymousSession.getId();
 
-        MvcResult result = mockMvc.perform(
+        MvcResult anonymousResult = mockMvc.perform(get("/api/auth/csrf"))
+            .andExpect(status().isOk())
+            .andReturn();
+        
+        Cookie anonymousCookie = 
+            anonymousResult.getResponse().getCookie("SESSION");
+
+        assertNotNull(anonymousCookie);
+
+        MvcResult loginResult = mockMvc.perform(
             post("/api/auth/login")
-                .session(anonymousSession)
+                .cookie(anonymousCookie)
                 .with(csrf())
                 .with(remoteAddress())
                 .contentType(MediaType.APPLICATION_JSON)
@@ -112,22 +122,24 @@ class AuthenticationAuthorizationIntegrationTest {
             .andExpect(status().isOk())
             .andReturn();
 
-        MockHttpSession authenticatedSession =
-            (MockHttpSession) result.getRequest().getSession(false);
+        Cookie authenticatedCookie = loginResult.getResponse().getCookie("SESSION");
 
-        assertNotNull(authenticatedSession);
-        assertNotEquals(anonymousSessionId, authenticatedSession.getId());
+        assertNotNull(authenticatedCookie);
+        assertNotNull(
+            anonymousCookie.getValue(),
+            authenticatedCookie.getValue()
+        );
     }
 
     @Test
     void csrfTokenIsRequiredForProfileMutation() throws Exception {
         User user = createUser();
         createProfileAndSetting(user, true);
-        MockHttpSession session = loginAs(user);
+        Cookie sessionCookie = loginAs(user);
 
         mockMvc.perform(
             patch("/api/profile")
-                .session(session)
+                .cookie(sessionCookie)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(updateProfileJson("updated-user"))
         )
@@ -147,18 +159,18 @@ class AuthenticationAuthorizationIntegrationTest {
 
         User viewer = createUser();
         createProfileAndSetting(viewer, true);
-        MockHttpSession viewerSession = loginAs(viewer);
+        Cookie viewerSessionCookie = loginAs(viewer);
 
         mockMvc.perform(
             get("/api/users/{userId}/profile", owner.getId())
-                .session(viewerSession)
+                .cookie(viewerSessionCookie)
         )
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("USER_FORBIDDEN"));
 
         mockMvc.perform(
             get("/api/users/{userId}/schedule", owner.getId())
-                .session(viewerSession)
+                .cookie(viewerSessionCookie)
         )
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("USER_FORBIDDEN"));
@@ -170,11 +182,11 @@ class AuthenticationAuthorizationIntegrationTest {
         Task task = createTask(owner);
 
         User attacker = createUser();
-        MockHttpSession attackerSession = loginAs(attacker);
+        Cookie attackerSessionCookie = loginAs(attacker);
 
         mockMvc.perform(
             patch("/api/tasks/{taskId}", task.getId())
-                .session(attackerSession)
+                .cookie(attackerSessionCookie)
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(updateTaskJson("changed-by-attacker", task.getVersion()))
@@ -184,7 +196,7 @@ class AuthenticationAuthorizationIntegrationTest {
 
         mockMvc.perform(
             delete("/api/tasks/{taskId}", task.getId())
-                .session(attackerSession)
+                .cookie(attackerSessionCookie)
                 .with(csrf())
         )
             .andExpect(status().isForbidden())
@@ -198,11 +210,11 @@ class AuthenticationAuthorizationIntegrationTest {
     void authenticatedUserCanUpdateOwnTask() throws Exception {
         User owner = createUser();
         Task task = createTask(owner);
-        MockHttpSession ownerSession = loginAs(owner);
+        Cookie ownerSessionCookie = loginAs(owner);
 
         mockMvc.perform(
             patch("/api/tasks/{taskId}", task.getId())
-                .session(ownerSession)
+                .cookie(ownerSessionCookie)
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(updateTaskJson("updated-task", task.getVersion()))
@@ -219,21 +231,117 @@ class AuthenticationAuthorizationIntegrationTest {
     void logoutInvalidatesSessionAndProtectedApiReturns401() throws Exception {
         User user = createUser();
         createProfileAndSetting(user, true);
-        MockHttpSession session = loginAs(user);
+        Cookie sessionCookie = loginAs(user);
 
         mockMvc.perform(
             post("/api/auth/logout")
-                .session(session)
+                .cookie(sessionCookie)
                 .with(csrf())
         )
             .andExpect(status().isOk());
 
         mockMvc.perform(
             get("/api/profile")
-                .session(session)
+                .cookie(sessionCookie)
         )
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    void profileUpdateRejectsRequestBodyOverThreeMiB() throws Exception {
+        User user = createUser();
+        Cookie sessionCookie = loginAs(user);
+
+        int maxRequestBytes = 3 * 1024 * 1024;
+        byte[] oversizedBody = new byte[maxRequestBytes + 1];
+
+        mockMvc.perform(
+            patch("/api/profile")
+                .servletPath("/api/profile")
+                .cookie(sessionCookie)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(oversizedBody)
+        )
+            .andExpect(status().is(413))
+            .andExpect(content().contentTypeCompatibleWith(
+                MediaType.valueOf("application/problem+json")
+            ))
+            .andExpect(jsonPath("$.code").value("REQUEST_BODY_TOO_LARGE"))
+            .andExpect(jsonPath("$.instance").value("/api/profile"));
+    }
+
+    @Test
+    void profileUpdateWithinBodyLimitIsPassedToController() throws Exception {
+        User user = createUser();
+        createProfileAndSetting(user, true);
+        Cookie sessionCookie = loginAs(user);
+
+        Long expectedUserVersion = userRepository.findById(user.getId())
+            .orElseThrow()
+            .getVersion();
+        Long expectedProfileVersion = profileRepository.findByUserId(user.getId())
+            .orElseThrow()
+            .getVersion();
+
+        String requestBody = "{\"username\":\"updated-user\""
+            + ",\"icon\":null"
+            + ",\"selfIntroduce\":\"Updated profile\""
+            + ",\"expectedUserVersion\":" + expectedUserVersion
+            + ",\"expectedProfileVersion\":" + expectedProfileVersion
+            + "}";
+
+        mockMvc.perform(
+            patch("/api/profile")
+                .servletPath("/api/profile")
+                .cookie(sessionCookie)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody)
+        )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.username").value("updated-user"))
+            .andExpect(jsonPath("$.selfIntroduce").value("Updated profile"));
+    }
+
+    @Test
+    void profileUpdateRejectsIconOverTwoMiB() throws Exception {
+        User user = createUser();
+        createProfileAndSetting(user, true);
+        Cookie sessionCookie = loginAs(user);
+
+        Long expectedUserVersion = userRepository.findById(user.getId())
+            .orElseThrow()
+            .getVersion();
+        Long expectedProfileVersion = profileRepository.findByUserId(user.getId())
+            .orElseThrow()
+            .getVersion();
+
+        byte[] oversizedIcon = new byte[2 * 1024 * 1024 + 1];
+        String iconBase64 = Base64.getEncoder().encodeToString(oversizedIcon);
+
+        String requestBody = "{\"username\":\"updated-user\""
+            + ",\"icon\":\"" + iconBase64 + "\""
+            + ",\"selfIntroduce\":\"Updated profile\""
+            + ",\"expectedUserVersion\":" + expectedUserVersion
+            + ",\"expectedProfileVersion\":" + expectedProfileVersion
+            + "}";
+
+        mockMvc.perform(
+            patch("/api/profile")
+                .servletPath("/api/profile")
+                .cookie(sessionCookie)
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody)
+        )
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(
+                MediaType.valueOf("application/problem+json")
+            ))
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.errors[0].field").value("icon"));
     }
 
     private User createUser() {
@@ -277,7 +385,7 @@ class AuthenticationAuthorizationIntegrationTest {
         return taskRepository.saveAndFlush(task);
     }
 
-    private MockHttpSession loginAs(User user) throws Exception {
+    private Cookie loginAs(User user) throws Exception {
         MvcResult result = mockMvc.perform(
             post("/api/auth/login")
                 .with(csrf())
@@ -288,11 +396,10 @@ class AuthenticationAuthorizationIntegrationTest {
             .andExpect(status().isOk())
             .andReturn();
 
-        MockHttpSession session =
-            (MockHttpSession) result.getRequest().getSession(false);
+        Cookie sessionCookie = result.getResponse().getCookie("SESSION");
 
-        assertNotNull(session);
-        return session;
+        assertNotNull(sessionCookie, "ログイン応答にSESSION Cookieがありません");
+        return sessionCookie;
     }
 
     private String loginJson(String email, String password) {

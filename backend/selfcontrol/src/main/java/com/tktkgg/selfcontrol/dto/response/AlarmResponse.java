@@ -1,8 +1,8 @@
 package com.tktkgg.selfcontrol.dto.response;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
 public record AlarmResponse(
     TaskResponse task,
-    LocalDateTime nextStartAt
+    OffsetDateTime nextStartAt
 ) {}

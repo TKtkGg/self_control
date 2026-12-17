@@ -1,7 +1,12 @@
 package com.tktkgg.selfcontrol.service.alarm;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,21 +22,26 @@ import com.tktkgg.selfcontrol.service.auth.AuthService;
 
 @Service 
 public class AlarmService {
+    private static final ZoneId APP_ZONE = ZoneId.of("Asia/Tokyo");
+
+    private final Clock clock;
     private final AuthService authService;
     private final ScheduleRepository scheduleRepository;
     private final TaskRepository taskRepository;
 
     public AlarmService(
+        Clock clock,
         AuthService authService, 
         ScheduleRepository scheduleRepository,
         TaskRepository taskRepository
     ) {
+        this.clock = clock;
         this.authService = authService;
         this.scheduleRepository = scheduleRepository;
         this.taskRepository = taskRepository;
     }
 
-    private AlarmResponse convertAlarmResponse(Task task, LocalDateTime nextStartAt) {
+    private AlarmResponse convertAlarmResponse(Task task, OffsetDateTime nextStartAt) {
         TaskResponse taskResponse = new TaskResponse(
             task.getId(),
             task.getName(),
@@ -47,10 +57,12 @@ public class AlarmService {
     }
 
     public AlarmResponse getNextTask() {
-        LocalDateTime today = LocalDateTime.now();
+        ZonedDateTime now = ZonedDateTime.now(clock.withZone(APP_ZONE));
+        LocalDate today = now.toLocalDate();
+        LocalTime currentTime = now.toLocalTime();
         DayOfWeek dayOfWeek = today.getDayOfWeek();
 
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i <= 7; i++) {
             DayOfWeek targetDay = dayOfWeek.plus(i);
 
             Optional<Schedule> scheduleOptional = scheduleRepository.findByUserIdAndDayOfWeek(
@@ -65,15 +77,26 @@ public class AlarmService {
     
             if (i == 0) {
                 for (Task task : tasks) {
-                    if (task.getStartTime().isAfter(today.toLocalTime())) {
-                        return convertAlarmResponse(task, today.with(task.getStartTime()));
+                    if (task.getStartTime().isAfter(currentTime)) {
+                        OffsetDateTime nextStartAt = today
+                            .atTime(task.getStartTime())
+                            .atZone(APP_ZONE)
+                            .toOffsetDateTime();
+                
+                        return convertAlarmResponse(task, nextStartAt);
                     }
                 }
             } else {
                 if (!tasks.isEmpty()) {
                     Task task = tasks.getFirst();
-                    LocalDateTime nextStartAt = today.plusDays(i);
-                    return convertAlarmResponse(task, nextStartAt.with(task.getStartTime()));
+                    LocalDate nextDate = today.plusDays(i);
+
+                    OffsetDateTime nextStartAt = nextDate
+                        .atTime(task.getStartTime())
+                        .atZone(APP_ZONE)
+                        .toOffsetDateTime();
+
+                    return convertAlarmResponse(task, nextStartAt);
                 } 
             }
         }

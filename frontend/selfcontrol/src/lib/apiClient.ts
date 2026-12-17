@@ -3,6 +3,30 @@ type CsrfTokenResponse = {
     token: string;
 };
 
+export type ApiValidationError = {
+    field: string | null;
+    message: string;
+};
+
+export class ApiClientError extends Error {
+    readonly status: number;
+    readonly code: string | undefined;
+    readonly errors: ApiValidationError[];
+
+    constructor(
+        message: string,
+        status: number,
+        code: string | undefined,
+        errors: ApiValidationError[]
+    ) {
+        super(message);
+        this.name = "ApiClientError";
+        this.status = status;
+        this.code = code;
+        this.errors = errors;
+    }
+}
+
 let csrfToken: CsrfTokenResponse | null = null;
 let csrfTokenRequest: Promise<void> | null = null;
 
@@ -64,6 +88,7 @@ const handleError = async (response: Response): Promise<never> => {
     const error = await response.json().catch(() => null) as {
         detail?: unknown;
         message?: unknown;
+        code?: unknown;
         errors?: unknown;
     } | null;
 
@@ -73,28 +98,39 @@ const handleError = async (response: Response): Promise<never> => {
             ? error.message
             : null;
 
-    const validationMessages = Array.isArray(error?.errors)
+    const validationErrors: ApiValidationError[] = Array.isArray(error?.errors)
         ? error.errors
-            .map((item) => {
-                if (typeof item !== "object" || item === null) return null;
-                const field = "field" in item && typeof item.field === "string" ? item.field : null;
-                const message = "message" in item && typeof item.message === "string" ? item.message : null;
-                return field && message ? `${field}: ${message}` : message;
+            .flatMap((item): ApiValidationError[] => {
+                if (typeof item !== "object" || item === null) return [];
+
+                const field = "field" in item && typeof item.field === "string"
+                    ? item.field
+                    : null;
+                const message = "message" in item && typeof item.message === "string"
+                    ? item.message
+                    : null;
+
+                return message ? [{ field, message }] : [];
             })
-            .filter((message): message is string => Boolean(message))
         : [];
+    const validationMessages = validationErrors.map(({ field, message }) =>
+        field ? `${field}: ${message}` : message
+    );
+    const code = typeof error?.code === "string" ? error.code : undefined;
+
+    let errorMessage: string;
 
     if (detail && validationMessages.length > 0) {
-        throw new Error(`${detail} (${validationMessages.join(", ")})`);
-    }
-    if (detail) {
-        throw new Error(detail);
-    }
-    if (validationMessages.length > 0) {
-        throw new Error(validationMessages.join(", "));
+        errorMessage = `${detail} (${validationMessages.join(", ")})`;
+    } else if (detail) {
+        errorMessage = detail;
+    } else if (validationMessages.length > 0) {
+        errorMessage = validationMessages.join(", ");
+    } else {
+        errorMessage = "通信に失敗しました。";
     }
 
-    throw new Error("通信に失敗しました。");
+    throw new ApiClientError(errorMessage, response.status, code, validationErrors);
 }
 
 export const apiGet = async(path: string) => {

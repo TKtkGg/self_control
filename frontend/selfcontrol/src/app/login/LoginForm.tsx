@@ -8,8 +8,26 @@ import PasswordField from "@/components/forms/PasswordField";
 import Toast from "@/components/feedback/Toast";
 import Button from "@/components/ui/buttons/Button";
 import ButtonLink from "@/components/ui/buttons/ButtonLink";
-import { apiAuthPost } from "@/lib/apiClient";
+import { ApiClientError, apiAuthPost } from "@/lib/apiClient";
 import styles from "./page.module.css";
+
+const getLoginErrorMessage = (error: unknown) => {
+  if (error instanceof TypeError) {
+    return "通信に失敗しました。時間をおいて再度お試しください。";
+  }
+
+  if (error instanceof ApiClientError) {
+    if (error.code === "INVALID_CREDENTIALS") {
+      return "メールアドレスまたはパスワードが正しくありません。";
+    }
+    if (error.code === "LOGIN_RATE_LIMITED") {
+      return "ログイン試行が多すぎます。時間をおいて再度お試しください。";
+    }
+  }
+
+  // Keep unexpected backend details out of the user-facing toast.
+  return "ログインに失敗しました。入力内容を確認して、再度お試しください。";
+};
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
@@ -34,13 +52,7 @@ export default function LoginForm() {
       refreshAlarm();
       router.push("/home");
     } catch (error: unknown) {
-      const message = error instanceof TypeError
-        ? "通信に失敗しました。時間をおいて再度お試しください。"
-        : error instanceof Error
-          ? error.message
-          : "ログインに失敗しました。";
-
-      setToast(message);
+      setToast(getLoginErrorMessage(error));
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);

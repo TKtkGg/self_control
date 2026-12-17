@@ -8,8 +8,45 @@ import PasswordField from "@/components/forms/PasswordField";
 import Toast from "@/components/feedback/Toast";
 import Button from "@/components/ui/buttons/Button";
 import ButtonLink from "@/components/ui/buttons/ButtonLink";
-import { apiAuthPost } from "@/lib/apiClient";
+import { ApiClientError, apiAuthPost } from "@/lib/apiClient";
 import styles from "./page.module.css";
+
+const genericSignupError = "登録に失敗しました。入力内容を確認して、再度お試しください。";
+
+const getSignupErrorMessage = (error: unknown) => {
+  if (error instanceof TypeError) {
+    return "通信に失敗しました。時間をおいて再度お試しください。";
+  }
+
+  if (!(error instanceof ApiClientError)) {
+    return genericSignupError;
+  }
+
+  if (error.code === "PASSWORD_CONFIRMATION_MISMATCH") {
+    return "パスワードが一致しません。";
+  }
+
+  if (error.code === "VALIDATION_ERROR") {
+    const invalidFields = new Set(error.errors.map(({ field }) => field));
+
+    if (invalidFields.has("password")) {
+      return "パスワードは8〜64文字で、英字と数字をそれぞれ1文字以上含めてください。";
+    }
+    if (invalidFields.has("email")) {
+      return "メールアドレスの形式を確認してください。";
+    }
+    if (invalidFields.has("username")) {
+      return "名前は20文字以内で入力してください。";
+    }
+    if (invalidFields.has("passwordConfirm")) {
+      return "確認用パスワードを入力してください。";
+    }
+  }
+
+  // Duplicate-email and unexpected server errors intentionally use the same
+  // generic message so backend details are not exposed in the UI.
+  return genericSignupError;
+};
 
 export default function SignUpForm() {
   const [username, setUsername] = useState("");
@@ -59,13 +96,7 @@ export default function SignUpForm() {
       refreshAlarm();
       router.push("/home");
     } catch (error: unknown) {
-      const message = error instanceof TypeError
-        ? "通信に失敗しました。時間をおいて再度お試しください。"
-        : error instanceof Error && /[\u3040-\u30ff\u3400-\u9fff]/.test(error.message)
-          ? error.message
-          : "登録に失敗しました。入力内容を確認して、再度お試しください。";
-
-      setToast(message);
+      setToast(getSignupErrorMessage(error));
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
